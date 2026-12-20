@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote.example.com/schemas/v1/signaling-envelope.schema.json",
+  "title": "AJP Remote signaling envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "type", "sessionId", "messageId", "payload"],
+  "properties": {
+    "version": { "const": 1 },
+    "type": {
+      "enum": ["presence", "request", "accept", "reject", "offer", "answer", "ice", "revoke", "end", "heartbeat", "error"]
+    },
+    "sessionId": { "type": "string", "format": "uuid" },
+    "messageId": { "type": "string", "format": "uuid" },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "presence" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/presencePayload" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "request" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/accessRequestPayload" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "accept" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/accessAcceptancePayload" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "reject" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/accessRejectionPayload" } } }
+    },
+    {
+      "if": { "properties": { "type": { "enum": ["offer", "answer"] } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/sessionDescriptionPayload" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "ice" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/iceCandidatePayload" } } }
+    },
+    {
+      "if": { "properties": { "type": { "enum": ["revoke", "end"] } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/terminationPayload" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "heartbeat" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/heartbeatPayload" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "error" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/errorPayload" } } }
+    }
+  ],
+  "$defs": {
+    "scope": {
+      "type": "array",
+      "items": { "enum": ["viewScreen", "controlInput"] },
+      "uniqueItems": true
+    },
+    "nonEmptyScope": {
+      "allOf": [
+        { "$ref": "#/$defs/scope" },
+        { "minItems": 1 },
+        {
+          "if": { "contains": { "const": "controlInput" } },
+          "then": { "contains": { "const": "viewScreen" } }
+        }
+      ]
+    },
+    "reasonCode": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "presencePayload": {
+      "type": "object", "additionalProperties": false, "required": ["online"],
+      "properties": { "online": { "type": "boolean" } }
+    },
+    "accessRequestPayload": {
+      "type": "object", "additionalProperties": false, "required": ["requestedScope"],
+      "properties": { "requestedScope": { "$ref": "#/$defs/nonEmptyScope" } }
+    },
+    "accessAcceptancePayload": {
+      "type": "object", "additionalProperties": false, "required": ["grantedScope"],
+      "properties": {
+        "grantedScope": { "$ref": "#/$defs/nonEmptyScope" },
+        "reasonCode": { "$ref": "#/$defs/reasonCode" }
+      }
+    },
+    "accessRejectionPayload": {
+      "type": "object", "additionalProperties": false, "required": ["grantedScope"],
+      "properties": {
+        "grantedScope": { "allOf": [{ "$ref": "#/$defs/scope" }, { "maxItems": 0 }] },
+        "reasonCode": { "$ref": "#/$defs/reasonCode" }
+      }
+    },
+    "sessionDescriptionPayload": {
+      "type": "object", "additionalProperties": false, "required": ["sdp", "dtlsFingerprintSha256"],
+      "properties": {
+        "sdp": { "type": "string", "minLength": 1, "maxLength": 49152 },
+        "dtlsFingerprintSha256": { "type": "string", "pattern": "^(?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}$" }
+      }
+    },
+    "iceCandidatePayload": {
+      "type": "object", "additionalProperties": false, "required": ["candidate"],
+      "properties": {
+        "candidate": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "sdpMid": { "type": ["string", "null"], "maxLength": 64 },
+        "sdpMLineIndex": { "type": ["integer", "null"], "minimum": 0, "maximum": 255 }
+      }
+    },
+    "terminationPayload": {
+      "type": "object", "additionalProperties": false, "required": ["reasonCode"],
+      "properties": { "reasonCode": { "$ref": "#/$defs/reasonCode" } }
+    },
+    "heartbeatPayload": {
+      "type": "object", "additionalProperties": false, "required": ["sequence"],
+      "properties": { "sequence": { "type": "integer", "minimum": 0 } }
+    },
+    "errorPayload": {
+      "type": "object", "additionalProperties": false, "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": { "$ref": "#/$defs/reasonCode" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "retryable": { "type": "boolean" }
+      }
+    }
+  }
+}

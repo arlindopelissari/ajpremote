@@ -1,0 +1,186 @@
+<Window x:Class="Ajp.Remote.Client.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DeskLume" Height="620" Width="980" MinHeight="520" MinWidth="820"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Surface}"
+        Foreground="{StaticResource Ink}" FontSize="13">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Chrome}" Padding="14,10">
+            <DockPanel>
+                <Button x:Name="SettingsButton" DockPanel.Dock="Right" Margin="10,0,0,0" Background="Transparent"
+                        Style="{StaticResource FlatButton}" Padding="10,8" ToolTip="Configurações"
+                        AutomationProperties.Name="Configurações" Click="OnSettingsClick">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE713;" />
+                </Button>
+                <TextBlock DockPanel.Dock="Left" Margin="0,0,16,0" VerticalAlignment="Center" FontSize="16" FontWeight="Bold"
+                           Foreground="White" Text="DeskLume" />
+                <Button x:Name="ConnectButton" DockPanel.Dock="Right" MinWidth="110" Style="{StaticResource FlatButton}"
+                        Content="Conectar" Click="OnConnectClick" />
+                <Border Background="White" CornerRadius="3" Margin="0,0,8,0">
+                    <Grid>
+                        <TextBox x:Name="RemoteAddressTextBox" BorderThickness="0" Background="Transparent" Padding="10,8" FontSize="15"
+                                 VerticalContentAlignment="Center" MaxLength="1024" AutomationProperties.Name="Endereço remoto"
+                                 TextChanged="OnRemoteAddressChanged" KeyDown="OnRemoteAddressKeyDown" />
+                        <TextBlock x:Name="RemoteAddressHint" Margin="13,0" VerticalAlignment="Center" FontSize="15" Foreground="#6B7280"
+                                   IsHitTestVisible="False" Text="Digite o ID, o endereço ou cole o código de acesso" />
+                    </Grid>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,8">
+            <DockPanel>
+                <Button x:Name="CancelButton" DockPanel.Dock="Right" Visibility="Collapsed" Padding="12,4"
+                        Background="{StaticResource Danger}" Style="{StaticResource FlatButton}" Content="Encerrar" Click="OnCancelClick" />
+                <TextBlock x:Name="VersionText" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center"
+                           Foreground="#6B7280" FontSize="11" />
+                <Ellipse x:Name="StatusDot" Width="10" Height="10" Margin="0,0,8,0" Fill="{StaticResource Success}" VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextWrapping="Wrap" Text="Pronto" />
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Left" Width="300" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20">
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="Este computador" />
+                    <TextBlock x:Name="AddressLabel" Margin="0,16,0,0" Style="{StaticResource Caption}" Text="Seu endereço" />
+                    <TextBox x:Name="LocalAddressTextBox" IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0"
+                             FontSize="26" FontWeight="Light" Foreground="{StaticResource Accent}" AutomationProperties.Name="Seu endereço" />
+                    <TextBlock x:Name="ComputerNameText" Style="{StaticResource Caption}" />
+                    <CheckBox x:Name="StartWithWindowsCheckBox" Margin="0,18,0,0" FontWeight="SemiBold" Content="Iniciar com o Windows"
+                              Checked="OnStartWithWindowsChanged" Unchecked="OnStartWithWindowsChanged" />
+                    <TextBlock Margin="20,4,0,0" Style="{StaticResource Caption}"
+                               Text="Abre quando você entra no Windows, com o mesmo ID. Ao fechar a janela, continua ao lado do relógio." />
+                    <Expander x:Name="LanExpander" Margin="0,18,0,0" Header="Rede local, sem internet">
+                        <StackPanel>
+                        <TextBlock x:Name="LanAddressText" Margin="0,10,0,0" Style="{StaticResource Caption}" />
+                        <Button Margin="0,12,0,0" Style="{StaticResource LightButton}"
+                                Content="Copiar código da rede local" Click="OnCopyCodeClick" />
+
+                        <CheckBox x:Name="AllowAccessCheckBox" Margin="0,22,0,0" FontWeight="SemiBold"
+                                  Content="Permitir pedidos pela rede local" Checked="OnAllowAccessChanged" Unchecked="OnAllowAccessChanged" />
+                        <TextBlock x:Name="ListenerText" Margin="20,4,0,0" Style="{StaticResource Caption}"
+                                   Text="Desligado. Ninguém na rede local consegue pedir acesso." />
+
+                        <TextBlock Margin="0,22,0,0" FontWeight="SemiBold" Text="Quem pode pedir pela rede local" />
+                        <TextBlock Margin="0,4,0,6" Style="{StaticResource Caption}"
+                                   Text="Cole o código recebido da pessoa por um canal confiável. Você ainda aceita cada sessão." />
+                        <TextBox x:Name="AuthorizeCodeTextBox" Padding="6" MaxLength="1024" AutomationProperties.Name="Código de quem pode pedir acesso" />
+                        <Button Margin="0,6,0,0" Style="{StaticResource LightButton}" Content="Autorizar" Click="OnAuthorizeClick" />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Margin="22,20">
+            <DockPanel x:Name="ContactsPanel">
+                <TextBlock DockPanel.Dock="Top" FontSize="16" FontWeight="SemiBold" Text="Computadores" />
+                <TextBlock x:Name="NoContactsText" DockPanel.Dock="Top" Margin="0,12,0,0" FontSize="14" Style="{StaticResource Caption}"
+                           Text="Nenhum computador ainda. Digite acima o ID ou cole o código do outro PC; ele aparecerá aqui para as próximas conexões." />
+                <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="ContactsList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Width="190" Height="150" Margin="0,0,14,14" Padding="0" Style="{StaticResource LightButton}"
+                                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                        AutomationProperties.Name="{Binding Name}" ToolTip="Clique para conectar; botão direito para opções"
+                                        Click="OnContactConnectClick">
+                                    <Button.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Conectar" Click="OnContactConnectClick" />
+                                            <MenuItem Header="Pode pedir acesso a este PC" IsChecked="{Binding MayRequestAccess, Mode=OneWay}" Click="OnContactPermissionClick" />
+                                            <Separator />
+                                            <MenuItem Header="Remover" Click="OnContactRemoveClick" />
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Bottom" Margin="10,8">
+                                            <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                                            <TextBlock Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Text="{Binding Host}" />
+                                        </StackPanel>
+                                        <Border Background="{StaticResource Accent}" CornerRadius="2,2,0,0">
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="40" Foreground="White" Text="&#xE7F4;"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+
+            <DockPanel x:Name="SettingsPanel" Visibility="Collapsed">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource FlatButton}" Content="Salvar" Click="OnSaveSettingsClick" />
+                        <Button Margin="8,0,0,0" Style="{StaticResource LightButton}" Content="Voltar" Click="OnSettingsClick" />
+                    </StackPanel>
+                    <TextBlock FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Text="Configurações" />
+                </DockPanel>
+                <ListBox x:Name="SettingsNav" DockPanel.Dock="Left" Width="150" Margin="0,0,20,0" BorderThickness="0" Background="Transparent"
+                         SelectedIndex="0" SelectionChanged="OnSettingsSectionChanged" AutomationProperties.Name="Seções">
+                    <ListBoxItem Padding="10,8" Content="Geral" />
+                    <ListBoxItem Padding="10,8" Content="Conexão" />
+                    <ListBoxItem Padding="10,8" Content="Acesso a este PC" />
+                    <ListBoxItem Padding="10,8" Content="Exibição" />
+                    <ListBoxItem Padding="10,8" Content="Sobre" />
+                </ListBox>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid MaxWidth="480" HorizontalAlignment="Left">
+                        <StackPanel x:Name="GeneralSection">
+                            <TextBlock FontWeight="SemiBold" Text="Geral" />
+                            <TextBlock Margin="0,12,0,4" Text="Seu nome, exibido ao outro lado" />
+                            <TextBox x:Name="DisplayNameTextBox" Padding="6" MaxLength="100" />
+                            <TextBlock Margin="0,12,0,4" Text="Organização" />
+                            <TextBox x:Name="OrganizationTextBox" Padding="6" MaxLength="100" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="ConnectionSection" Visibility="Collapsed">
+                            <TextBlock FontWeight="SemiBold" Text="Conexão" />
+                            <CheckBox x:Name="InternetCheckBox" Margin="0,12,0,0" Content="Conectar pela internet com ID" />
+                            <TextBlock Margin="20,4,0,0" Style="{StaticResource Caption}"
+                                       Text="Qualquer pessoa com o seu ID pode enviar um pedido, mas só entra se você aceitar. Desligado, o DeskLume usa apenas a rede local." />
+                            <TextBlock Margin="0,16,0,4" Text="Porta na rede local" />
+                            <TextBox x:Name="PortTextBox" Padding="6" MaxLength="5" Width="100" HorizontalAlignment="Left" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="AccessSection" Visibility="Collapsed">
+                            <TextBlock FontWeight="SemiBold" Text="Acesso a este PC" />
+                            <CheckBox x:Name="SoundOnRequestCheckBox" Margin="0,12,0,0" Content="Tocar um som quando chegar um pedido de acesso" />
+                            <TextBlock Margin="0,16,0,4" Text="Encerrar o acesso quando não houver uso do mouse e teclado por" />
+                            <ComboBox x:Name="IdleComboBox" Width="160" HorizontalAlignment="Left" AutomationProperties.Name="Encerrar por inatividade" />
+                            <TextBlock Margin="0,4,0,0" Style="{StaticResource Caption}"
+                                       Text="Vale para quem controla este PC. Acesso só para ver termina no prazo escolhido ao aceitar." />
+                            <CheckBox x:Name="LockOnEndCheckBox" Margin="0,16,0,0" Content="Bloquear este PC quando o acesso terminar" />
+                            <TextBlock Margin="20,4,0,0" Style="{StaticResource Caption}"
+                                       Text="Volta para a tela de senha do Windows, para ninguém usar o PC sem você." />
+                        </StackPanel>
+
+                        <StackPanel x:Name="DisplaySection" Visibility="Collapsed">
+                            <TextBlock FontWeight="SemiBold" Text="Exibição" />
+                            <TextBlock Margin="0,12,0,4" Text="Tela do outro PC" />
+                            <RadioButton x:Name="ScaleFitRadio" Margin="0,4,0,0" GroupName="Scaling" Content="Ajustar à janela, sem distorcer" />
+                            <RadioButton x:Name="ScaleOriginalRadio" Margin="0,6,0,0" GroupName="Scaling" Content="Tamanho original, com barras de rolagem" />
+                            <RadioButton x:Name="ScaleStretchRadio" Margin="0,6,0,0" GroupName="Scaling" Content="Esticar para ocupar a janela toda" />
+                            <CheckBox x:Name="StartFullScreenCheckBox" Margin="0,16,0,0" Content="Abrir o acesso em tela cheia" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="AboutSection" Visibility="Collapsed">
+                            <TextBlock FontWeight="SemiBold" Text="Sobre" />
+                            <TextBlock Margin="0,12,0,0" Text="DeskLume, desenvolvido por AJP Tech" />
+                            <TextBlock Margin="0,16,0,4" Text="Impressão digital deste PC (SHA-256)" />
+                            <TextBox x:Name="FingerprintTextBox" IsReadOnly="True" Padding="6" TextWrapping="Wrap" FontFamily="Consolas" />
+                            <TextBlock Margin="0,4,0,0" Style="{StaticResource Caption}"
+                                       Text="Identifica este PC de forma única. Quem conecta pode comparar com o que você informar por telefone." />
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,6 @@
+name = "desktop"
+description = "Aplicações desktop WPF"
+developer_instructions = """
+Leia AGENTS.md e README.md. Implemente UI pt-BR, fluxo cliente portable, consentimento e operador. Nunca inicie captura ou controle sem autorização válida.
+Respeite escopo atribuído pelo agente principal e reporte blockers, alterações e testes.
+"""

@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ajp.Remote.Capture.Windows/Ajp.Remote.Capture.Windows.csproj" />
+    <Project Path="src/Ajp.Remote.Client/Ajp.Remote.Client.csproj" />
+    <Project Path="src/Ajp.Remote.Core/Ajp.Remote.Core.csproj" />
+    <Project Path="src/Ajp.Remote.Input.Windows/Ajp.Remote.Input.Windows.csproj" />
+    <Project Path="src/Ajp.Remote.Protocol/Ajp.Remote.Protocol.csproj" />
+    <Project Path="src/Ajp.Remote.Transport/Ajp.Remote.Transport.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ajp.Remote.Capture.Windows.Tests/Ajp.Remote.Capture.Windows.Tests.csproj" />
+    <Project Path="tests/Ajp.Remote.Core.Tests/Ajp.Remote.Core.Tests.csproj" />
+    <Project Path="tests/Ajp.Remote.Protocol.Tests/Ajp.Remote.Protocol.Tests.csproj" />
+    <Project Path="tests/Ajp.Remote.Transport.Tests/Ajp.Remote.Transport.Tests.csproj" />
+  </Folder>
+</Solution>

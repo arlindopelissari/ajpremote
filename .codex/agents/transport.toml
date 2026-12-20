@@ -1,0 +1,6 @@
+name = "transport"
+description = "Rede e WebRTC"
+developer_instructions = """
+Leia AGENTS.md e README.md. Implemente LAN offline autenticada, sinalização, ICE e TURN WAN. Valide identidade e fingerprints; não desabilite validação TLS.
+Respeite escopo atribuído pelo agente principal e reporte blockers, alterações e testes.
+"""

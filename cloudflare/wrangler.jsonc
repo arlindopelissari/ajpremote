@@ -1,0 +1,190 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-29",
+  "name": "ajp-remote-api-local",
+  "workers_dev": false,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DEVICE_RELAY",
+        "class_name": "DeviceRelay"
+      }
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ajp-remote-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "REGISTER_LIMIT",
+      "namespace_id": "4701",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    },
+    {
+      "name": "CONNECT_LIMIT",
+      "namespace_id": "4702",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    },
+    {
+      "name": "CALL_LIMIT",
+      "namespace_id": "4703",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "17 4 * * *"
+    ]
+  },
+  "vars": {
+    "APP_ENV": "local"
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "DeviceRelay"
+      ]
+    }
+  ],
+  // Bindings and vars are not inherited by environments.
+  "env": {
+    "staging": {
+      "name": "ajp-remote-api-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "DEVICE_RELAY",
+            "class_name": "DeviceRelay"
+          }
+        ]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ajp-remote-staging",
+          "database_id": "bb0d712b-2a9a-45ed-9bd6-f7240d35d053",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "REGISTER_LIMIT",
+          "namespace_id": "4711",
+          "simple": {
+            "limit": 30,
+            "period": 60
+          }
+        },
+        {
+          "name": "CONNECT_LIMIT",
+          "namespace_id": "4712",
+          "simple": {
+            "limit": 120,
+            "period": 60
+          }
+        },
+        {
+          "name": "CALL_LIMIT",
+          "namespace_id": "4713",
+          "simple": {
+            "limit": 10,
+            "period": 60
+          }
+        }
+      ],
+      "triggers": {
+        "crons": [
+          "17 4 * * *"
+        ]
+      },
+      "vars": {
+        "APP_ENV": "staging"
+      }
+    },
+    "production": {
+      "name": "ajp-remote-api",
+      "workers_dev": false,
+      "preview_urls": false,
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "DEVICE_RELAY",
+            "class_name": "DeviceRelay"
+          }
+        ]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ajp-remote-production",
+          "database_id": "101f1e4c-4b90-4a8c-a499-535bb433a370",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "REGISTER_LIMIT",
+          "namespace_id": "4721",
+          "simple": {
+            "limit": 30,
+            "period": 60
+          }
+        },
+        {
+          "name": "CONNECT_LIMIT",
+          "namespace_id": "4722",
+          "simple": {
+            "limit": 120,
+            "period": 60
+          }
+        },
+        {
+          "name": "CALL_LIMIT",
+          "namespace_id": "4723",
+          "simple": {
+            "limit": 10,
+            "period": 60
+          }
+        }
+      ],
+      "triggers": {
+        "crons": [
+          "17 4 * * *"
+        ]
+      },
+      "vars": {
+        "APP_ENV": "production"
+      },
+      "routes": [
+        {
+          "pattern": "remote.ajptech.com.br",
+          "custom_domain": true
+        }
+      ],
+      "assets": {
+        "directory": "./public",
+        "binding": "ASSETS",
+        "run_worker_first": true
+      }
+    }
+  }
+}

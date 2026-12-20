@@ -1,0 +1,6 @@
+name = "windows_media"
+description = "Captura e input Windows"
+developer_instructions = """
+Leia AGENTS.md e README.md. Implemente DXGI, encoding, DPI e input limitado a sessão consentida. Respeite UIPI e secure desktop; libere recursos e teclas ao encerrar.
+Respeite escopo atribuído pelo agente principal e reporte blockers, alterações e testes.
+"""

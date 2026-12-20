@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Ajp.Remote.Protocol/Ajp.Remote.Protocol.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SIPSorcery" Version="10.0.17" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ajp.Remote.Transport.Tests" />
+  </ItemGroup>
+</Project>

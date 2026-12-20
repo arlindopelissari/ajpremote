@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - run: dotnet restore AJP.Remote.slnx --locked-mode
+      - run: dotnet build AJP.Remote.slnx --configuration Release --no-restore
+      - run: dotnet test --solution AJP.Remote.slnx --configuration Release --no-build
+      - run: dotnet list AJP.Remote.slnx package --vulnerable --include-transitive
+      - name: Enforce ADR 0001 license conditions
+        shell: pwsh
+        run: |
+          $hits = Get-ChildItem -Recurse -File -Include 'packages.lock.json','*.csproj' -Path src,tests |
+            Select-String -Pattern 'SIPSorceryMedia\.FFmpeg' -SimpleMatch:$false
+          if ($hits) { throw 'SIPSorceryMedia.FFmpeg é proibido pelo ADR 0001.' }
+          $refs = Get-ChildItem -Recurse -File -Filter '*.csproj' -Path src |
+            Select-String -Pattern 'PackageReference Include="SIPSorcery"' -SimpleMatch
+          if ($refs | Where-Object { $_.Path -notlike '*Ajp.Remote.Transport.csproj' }) {
+            throw 'SIPSorcery só pode ser referenciado por Ajp.Remote.Transport (ADR 0001).'
+          }
+
+  portable:
+    runs-on: windows-latest
+    needs: dotnet
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: Publish portable app
+        shell: pwsh
+        run: ./scripts/publish-portable.ps1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Ajp.Remote.Client-win-x64-unsigned
+          path: artifacts/portable/
+          if-no-files-found: error
+          retention-days: 7
+
+  cloudflare:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run d1:migrate:local
+      - run: npm test
+      - run: npm audit --audit-level=high

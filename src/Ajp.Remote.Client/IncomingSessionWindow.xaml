@@ -1,0 +1,53 @@
+<Window x:Class="Ajp.Remote.Client.IncomingSessionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DeskLume — Pedido de acesso" Width="400" SizeToContent="Height" ResizeMode="CanMinimize"
+        Topmost="True" WindowStartupLocation="CenterScreen" Background="White" Foreground="{StaticResource Ink}" FontSize="13">
+    <DockPanel>
+        <Border x:Name="HeaderBorder" DockPanel.Dock="Top" Background="{StaticResource Accent}" Padding="20,14">
+            <TextBlock x:Name="HeaderText" Foreground="White" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
+                       Text="Pedido de acesso a este computador" />
+        </Border>
+        <StackPanel Margin="20,16">
+            <TextBlock x:Name="PeerText" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock x:Name="ClaimText" Margin="0,2,0,0" Style="{StaticResource Caption}" />
+            <Expander Margin="0,8,0,0" Header="Identidade verificada">
+                <TextBox x:Name="FingerprintText" Margin="0,6,0,0" IsReadOnly="True" BorderThickness="0" TextWrapping="Wrap" FontFamily="Consolas" />
+            </Expander>
+
+            <TextBlock x:Name="WarningText" Margin="0,12,0,0" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{StaticResource Danger}" Visibility="Collapsed"
+                       Text="Banco, polícia e empresas não pedem acesso ao seu PC por telefone. Na dúvida, recuse." />
+
+            <StackPanel x:Name="PermissionsPanel" Margin="0,14,0,0">
+                <TextBlock FontWeight="SemiBold" Text="Permissões" />
+                <CheckBox Margin="0,8,0,0" IsChecked="True" IsEnabled="False" Content="Ver a minha tela" />
+                <CheckBox x:Name="AllowControlCheckBox" Margin="0,8,0,0" IsChecked="True" Content="Controlar meu mouse e teclado" />
+                <CheckBox x:Name="AllowClipboardCheckBox" Margin="0,8,0,0" Content="Copiar e colar texto entre os computadores"
+                          ToolTip="Até 256 KB por vez. O que você copiou antes de aceitar não é enviado." />
+                <TextBlock Margin="20,2,0,0" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                           Visibility="{Binding IsChecked, ElementName=AllowClipboardCheckBox, Converter={StaticResource BoolToVisibility}}"
+                           Text="A pessoa recebe todo texto que você copiar durante a sessão. Não copie senhas." />
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <TextBlock VerticalAlignment="Center" Text="Encerrar depois de" />
+                    <ComboBox x:Name="DurationComboBox" Margin="8,0,0,0" Width="110" SelectedIndex="1" AutomationProperties.Name="Duração máxima">
+                        <ComboBoxItem Content="5 minutos" Tag="5" />
+                        <ComboBoxItem Content="30 minutos" Tag="30" />
+                        <ComboBoxItem Content="1 hora" Tag="60" />
+                    </ComboBox>
+                </StackPanel>
+            </StackPanel>
+
+            <CheckBox x:Name="LiveControlCheckBox" Margin="0,14,0,0" Visibility="Collapsed" IsChecked="True"
+                      Content="Permitir controlar meu mouse e teclado" Checked="OnLiveControlChanged" Unchecked="OnLiveControlChanged"
+                      ToolTip="Desmarque para bloquear o mouse e o teclado na hora. A pessoa continua vendo a tela." />
+            <TextBlock x:Name="StateText" Margin="0,14,0,0" TextWrapping="Wrap"
+                       Text="Aceite só se você conhece a pessoa e esperava este pedido. Sem resposta, ele é recusado em 2 minutos." />
+            <UniformGrid x:Name="DecisionPanel" Margin="0,18,0,4" Columns="2">
+                <Button Margin="0,0,5,0" Style="{StaticResource FlatButton}" Background="{StaticResource Success}" Content="Aceitar" Click="OnAcceptClick" />
+                <Button Margin="5,0,0,0" Style="{StaticResource FlatButton}" Background="{StaticResource Danger}" Content="Recusar" Click="OnCloseClick" />
+            </UniformGrid>
+            <Button x:Name="EndButton" Margin="0,18,0,4" Visibility="Collapsed" Style="{StaticResource FlatButton}"
+                    Background="{StaticResource Danger}" Content="Encerrar acesso agora" Click="OnCloseClick" />
+        </StackPanel>
+    </DockPanel>
+</Window>

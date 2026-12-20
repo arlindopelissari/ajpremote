@@ -1,0 +1,26 @@
+{
+  "name": "@ajp-remote/cloudflare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit --pretty false",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "wrangler dev --local",
+    "d1:migrate:local": "wrangler d1 migrations apply ajp-remote-local --local",
+    "d1:migrate:staging": "wrangler d1 migrations apply ajp-remote-staging --env staging --remote",
+    "d1:migrate:production": "wrangler d1 migrations apply ajp-remote-production --env production --remote",
+    "deploy:production": "wrangler deploy --env production"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.0",
+    "@cloudflare/workers-types": "5.20261129.1",
+    "typescript": "7.0.2",
+    "vitest": "4.1.12",
+    "wrangler": "4.176.0"
+  }
+}

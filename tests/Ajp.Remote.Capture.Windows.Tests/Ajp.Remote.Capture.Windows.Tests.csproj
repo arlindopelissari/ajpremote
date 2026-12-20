@@ -1,0 +1,10 @@
+<Project Sdk="MSTest.Sdk/4.5.3">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Ajp.Remote.Capture.Windows/Ajp.Remote.Capture.Windows.csproj" />
+    <ProjectReference Include="../../src/Ajp.Remote.Input.Windows/Ajp.Remote.Input.Windows.csproj" />
+  </ItemGroup>
+</Project>

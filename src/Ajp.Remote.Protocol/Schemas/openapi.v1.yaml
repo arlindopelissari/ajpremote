@@ -1,0 +1,215 @@
+openapi: 3.1.0
+info:
+  title: AJP Remote signaling API
+  version: 1.0.0
+  description: >-
+    Contract for authenticated WAN registration and signaling. LAN mode does not
+    call this API. Tenant and actor identity are derived exclusively from the
+    validated bearer token, never from request bodies.
+servers:
+  - url: https://remote.example.com
+    description: Placeholder only; no environment is provisioned.
+security:
+  - bearerAuth: []
+paths:
+  /v1/health:
+    get:
+      summary: Check service health
+      security: []
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is available.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/devices/register:
+    post:
+      summary: Register a device identity
+      operationId: registerDevice
+      description: Registers or re-enrolls a device after authenticating the enrollment context.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceRegistrationRequest' }
+      responses:
+        '201':
+          description: Device registered. The returned token is short-lived and sensitive.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceRegistrationResponse' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '501':
+          description: Enrollment remains fail-closed until proof of possession and short-lived token issuance are configured.
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+  /v1/sessions:
+    post:
+      summary: Request an assisted session
+      operationId: createSession
+      description: Requests an assisted session. A public device ID is an address, not authorization.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionRequest' }
+      responses:
+        '201':
+          description: Session request accepted for delivery, not yet consented.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/sessions/{id}/turn:
+    post:
+      summary: Issue temporary TURN credentials
+      operationId: issueTurnCredentials
+      description: Issues temporary TURN credentials only for an authorized, non-terminal session.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Ephemeral TURN credentials. Values must never be logged.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TurnCredentialsResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/ws:
+    get:
+      summary: Open the signaling WebSocket
+      operationId: openSignalingSocket
+      description: >-
+        Upgrades to authenticated WSS. Messages use signaling-envelope.schema.json.
+        The server enforces 65536 bytes per envelope, replay protection, rate limits,
+        session membership, tenant isolation, expiry and valid state transitions.
+      responses:
+        '101': { description: Switching Protocols. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: OIDC access token with validated signature, issuer, audience and expiration.
+  parameters:
+    SessionId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    Scope:
+      type: array
+      uniqueItems: true
+      items: { type: string, enum: [viewScreen, controlInput] }
+    NonEmptyScope:
+      allOf:
+        - $ref: '#/components/schemas/Scope'
+        - minItems: 1
+          description: controlInput is valid only when viewScreen is also present.
+    SessionState:
+      type: string
+      enum: [requested, accepted, negotiating, connected, ended, rejected, expired]
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [status, protocolVersion]
+      properties:
+        status: { type: string, const: ok }
+        protocolVersion: { type: integer, const: 1 }
+    DeviceRegistrationRequest:
+      type: object
+      additionalProperties: false
+      required: [publicKeySpki, keyAlgorithm, persistIdentity]
+      properties:
+        publicKeySpki:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          contentEncoding: base64
+        keyAlgorithm: { type: string, enum: [ecdsaP256Sha256] }
+        persistIdentity: { type: boolean }
+    DeviceRegistrationResponse:
+      type: object
+      additionalProperties: false
+      required: [deviceId, accessToken, expiresAt]
+      properties:
+        deviceId: { type: string, pattern: '^[0-9]{12}$' }
+        accessToken: { type: string, minLength: 1, writeOnly: true }
+        expiresAt: { type: string, format: date-time }
+    SessionRequest:
+      type: object
+      additionalProperties: false
+      required: [deviceId, requestedScope]
+      properties:
+        deviceId:
+          type: string
+          pattern: '^[0-9]{12}$'
+          description: Public address only; possession conveys no authorization.
+        requestedScope: { $ref: '#/components/schemas/NonEmptyScope' }
+    SessionResponse:
+      type: object
+      additionalProperties: false
+      required: [sessionId, state, requestedScope, expiresAt]
+      properties:
+        sessionId: { type: string, format: uuid }
+        state: { $ref: '#/components/schemas/SessionState' }
+        requestedScope: { $ref: '#/components/schemas/NonEmptyScope' }
+        expiresAt: { type: string, format: date-time }
+    TurnCredentialsResponse:
+      type: object
+      additionalProperties: false
+      required: [urls, username, credential, expiresAt]
+      properties:
+        urls:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items: { type: string, minLength: 1, maxLength: 2048 }
+        username: { type: string, minLength: 1, writeOnly: true }
+        credential: { type: string, minLength: 1, writeOnly: true }
+        expiresAt: { type: string, format: date-time }
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [code, correlationId]
+      properties:
+        code: { type: string, pattern: '^[a-z][a-z0-9_]{0,63}$' }
+        correlationId: { type: string, format: uuid }
+  responses:
+    InvalidRequest:
+      description: Request failed strict validation.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    Unauthorized:
+      description: Authentication is missing, invalid or expired.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    Forbidden:
+      description: Authenticated actor is not authorized for this tenant or resource.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    NotFound:
+      description: Resource is absent or intentionally hidden from this actor.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    Conflict:
+      description: Operation conflicts with current state.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    RateLimited:
+      description: Account, device or IP rate limit exceeded.
+      headers:
+        Retry-After:
+          schema: { type: integer, minimum: 1 }
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
