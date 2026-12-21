@@ -8,12 +8,10 @@
     <Company>AJP Tech</Company>
     <Copyright>AJP Tech</Copyright>
     <UseWPF>true</UseWPF>
-    <!-- Only for the icon next to the clock; WPF has none. -->
-    <UseWindowsForms>true</UseWindowsForms>
-    <!-- DPI stays in app.manifest: this is a WPF app. -->
-    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <!-- The app is in Portuguese: leave out the runtime's translations into 13 other languages (about 18 MB). -->
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <!-- Required by source-generated LibraryImport; no unsafe code is written by hand. -->
+    <!-- Required by source-generated LibraryImport and the fixed text buffers of the tray icon (TrayIcon.cs). -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -24,10 +22,6 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(AjpRemoteServer)' != ''">
     <AssemblyMetadata Include="AjpRemoteServer" Value="$(AjpRemoteServer)" />
-  </ItemGroup>
-  <ItemGroup>
-    <Using Remove="System.Windows.Forms" />
-    <Using Remove="System.Drawing" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ajp.Remote.Input.Windows\Ajp.Remote.Input.Windows.csproj" />

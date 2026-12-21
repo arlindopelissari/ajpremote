@@ -126,7 +126,7 @@
       "ajp.remote.transport": {
         "type": "Project",
         "dependencies": {
-          "Ajp.Remote.Protocol": "[1.0.0, )",
+          "Ajp.Remote.Protocol": "[0.13.0, )",
           "SIPSorcery": "[10.0.17, )"
         }
       }

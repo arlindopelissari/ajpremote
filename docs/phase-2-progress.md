@@ -149,6 +149,13 @@ Data: 2026-11-29
 - A janela principal mostra a versão e o código curto do commit no rodapé, por exemplo "versão 0.13.0 (1a2b3c4)". O número fica em `Directory.Build.props`.
 - Teste real entre redes diferentes (PC 849286590488): pedido aceito e janela aberta em 7 s, mas a **primeira imagem levou 56 s**. Depois, de 2 a 8 imagens/s em JPEG 1920×1200, cerca de 200 KiB cada. O outro PC mandou JPEG, provavelmente por estar com versão anterior. Causa da demora inicial ainda não investigada.
 
+## Executável menor e limpeza (0.14.0, 2026-12-20)
+
+- Teste real com 0.13.0 nos dois lados, em redes diferentes (PC 849286590488): H.264 1920×1200, de 26 a 29 imagens/s, cerca de 1,8 Mbps, primeira imagem em cerca de 6 s. Os 56 s do teste anterior vinham da versão antiga do outro PC.
+- Teto de taxa (CBR 3 Mbps) **testado e recusado**: na rolagem rápida de uma página de texto em 1080p, o codificador do Windows ficou em 26 Mbps com nitidez de 13 dB (ilegível) e demorou segundos para voltar. O modo de qualidade deu 33 Mbps com 43 dB. Continua o modo de qualidade; numa rede fraca, o limite de fila (256 KiB) pula quadros em vez de acumular atraso.
+- Executável de 78,4 MB para 65,3 MB: só as traduções pt-BR do .NET (eram 13 idiomas) e o ícone perto do relógio feito com Shell_NotifyIcon direto (`TrayIcon.cs`), sem Windows Forms. Testado: o ícone aparece e o clique reabre a janela. **Não testado:** menu do botão direito e o aviso ao esconder.
+- Removidos `src/Ajp.Remote.Operator` (fora da solução desde o ADR 0004) e o `package.json` da raiz (cópia do wrangler; o projeto usa a de `cloudflare/`).
+
 ## Limitações
 
 - Após reiniciar, o PC só fica acessível depois que o usuário entra no Windows, e alguém precisa aceitar o pedido.

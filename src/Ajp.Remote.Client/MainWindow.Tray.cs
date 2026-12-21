@@ -1,36 +1,15 @@
 using System.Windows;
-using Drawing = System.Drawing;
-using Forms = System.Windows.Forms;
 
 namespace Ajp.Remote.Client;
 
 /// <summary>The icon next to the clock is always present while the app runs, so it is never reachable without a visible sign.</summary>
 public partial class MainWindow
 {
-    private Forms.NotifyIcon? _tray;
+    private TrayIcon? _tray;
     private bool _exitRequested;
     private bool _hideExplained;
 
-    private void CreateTray()
-    {
-        var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Abrir", null, (_, _) => ShowFromTray());
-        menu.Items.Add("Sair", null, (_, _) => ExitFromTray());
-        _tray = new Forms.NotifyIcon
-        {
-            Icon = (Environment.ProcessPath is { } path ? Drawing.Icon.ExtractAssociatedIcon(path) : null) ?? Drawing.SystemIcons.Application,
-            Text = "DeskLume",
-            ContextMenuStrip = menu,
-            Visible = true
-        };
-        _tray.MouseClick += (_, e) =>
-        {
-            if (e.Button == Forms.MouseButtons.Left)
-            {
-                ShowFromTray();
-            }
-        };
-    }
+    private void CreateTray() => _tray = new TrayIcon("DeskLume", ShowFromTray, ExitFromTray);
 
     internal void ShowFromTray()
     {
@@ -67,8 +46,7 @@ public partial class MainWindow
         if (!_hideExplained)
         {
             _hideExplained = true;
-            _tray?.ShowBalloonTip(
-                5000, "DeskLume continua aberto", "Para fechar de vez, clique com o botão direito neste ícone e escolha Sair.", Forms.ToolTipIcon.Info);
+            _tray?.ShowInfo("DeskLume continua aberto", "Para fechar de vez, clique com o botão direito neste ícone e escolha Sair.");
         }
     }
 
