@@ -123,20 +123,20 @@
       "ajp.remote.capture.windows": {
         "type": "Project",
         "dependencies": {
-          "Ajp.Remote.Core": "[1.0.0, )"
+          "Ajp.Remote.Core": "[0.14.0, )"
         }
       },
       "ajp.remote.core": {
         "type": "Project",
         "dependencies": {
-          "Ajp.Remote.Protocol": "[1.0.0, )",
-          "Ajp.Remote.Transport": "[1.0.0, )"
+          "Ajp.Remote.Protocol": "[0.14.0, )",
+          "Ajp.Remote.Transport": "[0.14.0, )"
         }
       },
       "ajp.remote.input.windows": {
         "type": "Project",
         "dependencies": {
-          "Ajp.Remote.Core": "[1.0.0, )"
+          "Ajp.Remote.Core": "[0.14.0, )"
         }
       },
       "ajp.remote.protocol": {
@@ -145,7 +145,7 @@
       "ajp.remote.transport": {
         "type": "Project",
         "dependencies": {
-          "Ajp.Remote.Protocol": "[1.0.0, )",
+          "Ajp.Remote.Protocol": "[0.14.0, )",
           "SIPSorcery": "[10.0.17, )"
         }
       }

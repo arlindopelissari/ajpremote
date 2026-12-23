@@ -1,8 +1,14 @@
+import { reconcilePurchases } from "./payments";
+import { handleAccount, removeExpiredAccountData } from "./accounts";
+import { handleApp, removeExpiredAppSessions } from "./licenses";
 import { DeviceRelay } from "./device-relay";
 import { downloadApp } from "./download";
 import type { Env, RateLimiter } from "./env";
 import { errorResponse, HttpError, json, readJson } from "./http";
 import { DEVICE_ID_PATTERN, parsePublicKey, randomDeviceId } from "./identity";
+import { portalAsset } from "./portal";
+import { handleAdmin, removeExpiredAdminSessions } from "./admin";
+import { adminAsset } from "./admin-page";
 
 export { DeviceRelay };
 
@@ -19,6 +25,15 @@ export default {
         return await downloadApp(request, env.ASSETS, context);
       }
       const address = request.headers.get("cf-connecting-ip") ?? "unknown";
+      if (request.method === "GET" || request.method === "HEAD") {
+        const page = portalAsset(url.pathname) ?? adminAsset(url.pathname);
+        if (page) return page;
+      }
+      if (url.pathname.startsWith("/v1/account/")) return await handleAccount(request, env, context, address);
+      if (url.pathname.startsWith("/v1/admin/")) return await handleAdmin(request, env, context, address);
+      if (url.pathname.startsWith("/v1/licenses/") || ["/v1/free-policy", "/v1/free-usage", "/v1/campaigns"].includes(url.pathname)) {
+        return await handleApp(request, env, context, address);
+      }
       switch (`${request.method} ${url.pathname}`) {
         case "GET /v1/health":
           return json({ status: "ok", protocolVersion: 1 });
@@ -43,7 +58,13 @@ export default {
   },
 
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
-    await removeUnusedDevices(env, Math.floor(Date.now() / 1000));
+    const now = Math.floor(Date.now() / 1000);
+    // Each task runs even when another fails.
+    const tasks = await Promise.allSettled([removeUnusedDevices(env, now), removeExpiredAccountData(env, now), reconcilePurchases(env, now), removeExpiredAppSessions(env, now),
+      removeExpiredAdminSessions(env, now)]);
+    for (const task of tasks) {
+      if (task.status === "rejected") console.error("scheduled_task_failed", { reason: task.reason instanceof Error ? task.reason.message : "unknown" });
+    }
   }
 };
 

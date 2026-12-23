@@ -90,6 +90,7 @@ public partial class MainWindow
                         RenderRemoteId(_remember
                             ? "Pronto para conectar pela internet."
                             : "Este ID é temporário: não foi possível gravar neste PC.");
+                        OnInternetOnlineForLicense();
                     }),
                     call =>
                     {

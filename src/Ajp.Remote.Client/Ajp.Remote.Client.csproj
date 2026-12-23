@@ -20,6 +20,13 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <PropertyGroup>
+    <!-- Public key that checks the licenses signed by the server (ADR 0010). Public by nature; a test server passes its own. -->
+    <DeskLumeLicenseKey Condition="'$(DeskLumeLicenseKey)' == ''">MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAECeMddgrLtAyObIrHw5TajsxGlSHavItIs0oUY1OPMsnsJCUUDQ7fDLdhvQv24vAxKWmX1+tT3z0f/uqrB91wCw==</DeskLumeLicenseKey>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="DeskLumeLicenseKey" Value="$(DeskLumeLicenseKey)" />
+  </ItemGroup>
   <ItemGroup Condition="'$(AjpRemoteServer)' != ''">
     <AssemblyMetadata Include="AjpRemoteServer" Value="$(AjpRemoteServer)" />
   </ItemGroup>

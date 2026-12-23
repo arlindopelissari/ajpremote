@@ -14,7 +14,8 @@ public partial class ViewerWindow
     private uint _moveSequence;
     private (ushort X, ushort Y) _lastPosition;
 
-    private bool IsControlling => ControlCheckBox.IsChecked == true && ControlCheckBox.Visibility == Visibility.Visible;
+    /// <summary>Commands stop during a Free pause; the session itself goes on and can be ended at any time.</summary>
+    private bool IsControlling => ControlCheckBox.IsChecked == true && ControlCheckBox.Visibility == Visibility.Visible && !_freePaused;
 
     private void AttachInput()
     {

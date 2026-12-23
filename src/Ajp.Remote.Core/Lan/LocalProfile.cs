@@ -40,6 +40,20 @@ public sealed record AppPreferences(
 }
 
 /// <summary>
+/// Sign-in of this PC to a DeskLume account. The token only works together with this PC's key; the license is kept
+/// signed, as the server sent it, and is checked again every time it is read.
+/// </summary>
+public sealed record AccountLink(string Email, string DeviceId, string Token, string LicensePayload, string LicenseSignature, long HighestSeenUnixSeconds)
+{
+    public bool IsValid =>
+        Email is { Length: >= 3 and <= 254 } && Email.Contains('@', StringComparison.Ordinal) && !Email.Any(char.IsControl) &&
+        RemoteId.IsValid(DeviceId) &&
+        Token is { Length: 64 } && Token.All(char.IsAsciiHexDigitLower) &&
+        LicensePayload is { Length: > 0 and <= 4_096 } && LicenseSignature is { Length: > 0 and <= 200 } &&
+        HighestSeenUnixSeconds >= 0;
+}
+
+/// <summary>
 /// Local identity and contacts. It contains a private key: it must stay in memory, or be stored
 /// only when the user opts in and only encrypted for the current Windows user.
 /// </summary>
@@ -50,7 +64,8 @@ public sealed record LocalProfile(
     int Port,
     IReadOnlyList<LanContact> Contacts,
     bool UseInternet = true,
-    AppPreferences? Preferences = null)
+    AppPreferences? Preferences = null,
+    AccountLink? Account = null)
 {
     /// <summary>Older profiles have no preferences; invalid stored values fall back to the defaults.</summary>
     public AppPreferences EffectivePreferences => Preferences is { IsValid: true } preferences ? preferences : AppPreferences.Default;
@@ -77,7 +92,8 @@ public sealed record LocalProfile(
                 contact.ParseFingerprint();
             }
 
-            return profile;
+            // A damaged sign-in only signs this PC out; the identity and contacts stay.
+            return profile.Account is { IsValid: false } ? profile with { Account = null } : profile;
         }
         catch (Exception exception) when (exception is JsonException or FormatException or ArgumentException)
         {

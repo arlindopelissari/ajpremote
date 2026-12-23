@@ -45,6 +45,22 @@
         "limit": 10,
         "period": 60
       }
+    },
+    {
+      "name": "AUTH_LIMIT",
+      "namespace_id": "4704",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "AUTH_EMAIL_LIMIT",
+      "namespace_id": "4705",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
     }
   ],
   "triggers": {
@@ -53,7 +69,8 @@
     ]
   },
   "vars": {
-    "APP_ENV": "local"
+    "APP_ENV": "local",
+    "PAYMENT_MODE": "test"
   },
   "migrations": [
     {
@@ -109,6 +126,22 @@
             "limit": 10,
             "period": 60
           }
+        },
+        {
+          "name": "AUTH_LIMIT",
+          "namespace_id": "4714",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
+        },
+        {
+          "name": "AUTH_EMAIL_LIMIT",
+          "namespace_id": "4715",
+          "simple": {
+            "limit": 5,
+            "period": 60
+          }
         }
       ],
       "triggers": {
@@ -117,7 +150,8 @@
         ]
       },
       "vars": {
-        "APP_ENV": "staging"
+        "APP_ENV": "staging",
+        "PAYMENT_MODE": "test"
       }
     },
     "production": {
@@ -164,6 +198,22 @@
             "limit": 10,
             "period": 60
           }
+        },
+        {
+          "name": "AUTH_LIMIT",
+          "namespace_id": "4724",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
+        },
+        {
+          "name": "AUTH_EMAIL_LIMIT",
+          "namespace_id": "4725",
+          "simple": {
+            "limit": 5,
+            "period": 60
+          }
         }
       ],
       "triggers": {
@@ -172,7 +222,8 @@
         ]
       },
       "vars": {
-        "APP_ENV": "production"
+        "APP_ENV": "production",
+        "PAYMENT_MODE": "live"
       },
       "routes": [
         {

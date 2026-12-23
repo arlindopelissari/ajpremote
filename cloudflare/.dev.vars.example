@@ -1,3 +1,8 @@
 # Copie para .dev.vars somente no ambiente local. Nunca versionar valores reais.
 TURN_KEY_ID=replace-with-local-secret
 TURN_KEY_API_TOKEN=replace-with-local-secret
+PASSWORD_PEPPER=replace-with-a-local-random-value-of-at-least-32-characters
+MERCADOPAGO_ACCESS_TOKEN=
+PAYMENT_TEST_EMAILS=
+PAYMENT_TEST_PAYER_EMAIL=
+LICENSE_SIGNING_KEY=

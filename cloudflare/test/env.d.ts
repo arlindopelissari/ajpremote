@@ -5,6 +5,7 @@ declare global {
   namespace Cloudflare {
     interface Env extends ApplicationEnv {
       TEST_MIGRATIONS: D1Migration[];
+      LICENSE_TEST_PUBLIC_KEY: string;
     }
   }
 }

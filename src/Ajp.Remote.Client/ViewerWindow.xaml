@@ -25,6 +25,23 @@
             <ScrollViewer x:Name="ScreenScroll" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
                 <Image x:Name="ScreenImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
             </ScrollViewer>
+            <!-- Free pause: covers the remote screen; the ad cannot be closed, but "Encerrar" above stays available. -->
+            <Grid x:Name="FreePauseOverlay" Background="#111827" Visibility="Collapsed">
+                <Border MaxWidth="460" Margin="24" Padding="28,24" Background="White" CornerRadius="8"
+                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Foreground="{StaticResource Accent}" FontSize="12" FontWeight="SemiBold" Text="PLANO FREE · PAUSA" />
+                        <TextBlock x:Name="AdTitleText" Margin="0,8,0,0" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   Foreground="{StaticResource Ink}" />
+                        <TextBlock x:Name="AdBodyText" Margin="0,8,0,0" FontSize="14" TextWrapping="Wrap" Foreground="{StaticResource Muted}" />
+                        <Button x:Name="AdButton" Margin="0,16,0,0" HorizontalAlignment="Left" Style="{StaticResource FlatButton}"
+                                Focusable="False" Click="OnAdClick" />
+                        <TextBlock x:Name="PauseCountdownText" Margin="0,20,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Ink}" />
+                        <TextBlock Margin="0,4,0,0" Style="{StaticResource Caption}"
+                                   Text="Mouse e teclado voltam ao fim da contagem. Você pode encerrar a sessão a qualquer momento." />
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
     </DockPanel>
 </Window>

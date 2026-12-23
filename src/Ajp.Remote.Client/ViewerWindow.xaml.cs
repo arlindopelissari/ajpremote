@@ -32,7 +32,7 @@ public partial class ViewerWindow : Window, IDisposable
     private H264Decoder? _h264;
     private WriteableBitmap? _surface;
 
-    public ViewerWindow(LanOperatorSession session, string clientName, Action onClipboardRefused, AppPreferences preferences)
+    internal ViewerWindow(LanOperatorSession session, string clientName, Action onClipboardRefused, AppPreferences preferences, FreePlanGate? freePlan)
     {
         _session = session ?? throw new ArgumentNullException(nameof(session));
         InitializeComponent();
@@ -57,6 +57,7 @@ public partial class ViewerWindow : Window, IDisposable
             Activated += (_, _) => _ = _clipboard.SendPendingAsync();
         }
 
+        StartFreePlan(freePlan);
         _ = ReceiveAsync(_cancellation.Token);
     }
 
@@ -235,6 +236,7 @@ public partial class ViewerWindow : Window, IDisposable
 
     public void Dispose()
     {
+        _freeTimer?.Stop();
         _clipboard?.Dispose();
         _cancellation.Cancel();
         _cancellation.Dispose();

@@ -86,6 +86,8 @@ public partial class MainWindow
     {
         // Never complete synchronously: the caller stores this task first.
         await Task.Yield();
+        // The license of whoever connects counts. A slow or absent server never blocks the connection: the stored one is used.
+        await RefreshLicenseIfDueAsync(LicenseCheckBeforeConnect);
         string outcome;
         var isError = true;
         LanAuthenticatedConnection? connection = null;
@@ -191,7 +193,7 @@ public partial class MainWindow
                 break;
             case LanOperatorSessionState.Connected when _viewer is null:
                 SetStatus("Conectado.");
-                _viewer = new ViewerWindow(session, session.PeerName, ShowClipboardRefused, _profile.EffectivePreferences);
+                _viewer = new ViewerWindow(session, session.PeerName, ShowClipboardRefused, _profile.EffectivePreferences, CreateFreeGate());
                 _viewer.Closed += (_, _) => _viewer = null;
                 _viewer.Show();
                 break;

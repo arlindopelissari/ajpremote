@@ -1,7 +1,7 @@
 # DeskLume: arquitetura e plano
 
 - **Data:** 2026-12-19
-- **Situação:** proposta, aguardando aprovação. Nenhum código foi escrito para ela.
+- **Situação:** em execução. Andamento por etapa na seção 7; detalhes em `docs/phase-2-progress.md`.
 - **Premissa:** o DeskLume é a evolução comercial do AJP Remote. O mesmo código gera a versão instalada e a portátil.
 
 ## 1. Arquitetura
@@ -39,10 +39,10 @@ flowchart LR
 | Parte | Situação |
 |---|---|
 | Conexão por ID, túnel cego, chaves e consentimento | Pronta |
-| Tela, mouse, teclado e texto copiado | Pronta, com vídeo lento (JPEG) |
+| Tela, mouse, teclado e texto copiado | Pronta, com H.264 (captura GDI, só o monitor principal) |
 | ID fixo, início com o Windows e ícone | Pronta, por usuário |
 | Serviço, instalador, atualização automática | Nova |
-| Contas, licenças, anúncios, checkout, painel | Nova |
+| Contas, licenças, anúncios, checkout | Pronta (ADRs 0008 a 0010); painel administrativo pronto e testado, ainda não publicado (ADR 0011) |
 | Senha de acesso, 2FA, perfis, arquivos, áudio, impressão | Nova |
 
 **Regras da arquitetura**
@@ -261,6 +261,19 @@ Cada etapa termina com testes, revisão de segurança e uma versão utilizável.
 | 6. Recursos extras | Arquivos, áudio, microfone, impressão | Etapas 2 e 3 |
 | 7. Lançamento | Teste de invasão, documentação, backup e recuperação | Termos revisados por advogado |
 
+**Andamento (2026-12-22)**
+
+| Etapa | Feito | Falta |
+|---|---|---|
+| 0 | Código no GitHub até a 0.14.0 | Commit do trabalho de contas, compra e licença; teste entre dois PCs em redes diferentes |
+| 1 | H.264 pelo Media Foundation | Captura DXGI, vários monitores, retransmissor (TURN) |
+| 2 | — | Senha de acesso (PAKE), perfis, 2FA, IDs autorizados, histórico |
+| 3 | — | Serviço, instalador, atualização, backup do ID (precisa de certificado) |
+| 4 | Cadastro, e-mail, sessões da página, licença assinada no aplicativo, painel administrativo básico (não publicado) | Publicar o painel e criar o administrador |
+| 5 | Planos, compra pelo Mercado Pago, Free com pausas, anúncios | Painel completo, imagem nos anúncios, aviso por webhook, assinatura com renovação automática |
+| 6 | — | Arquivos, áudio, microfone, impressão |
+| 7 | — | Teste de invasão, termos, backup |
+
 O portátil recebe as etapas 1, 2, 4, 5 e 6 ao mesmo tempo que o instalado. A impressão será feita enviando o documento para o PC de quem conecta, sem driver próprio.
 
 ## Pagamento com Mercado Pago
@@ -275,23 +288,23 @@ Conferido na documentação oficial em 2026-12-20.
 - **Pix não serve para a assinatura automática.** Pix e boleto deixam de ser aceitos em Assinaturas depois de 15/03/2027, e o Pix Automático não é oferecido nesse produto. Por isso o Pix é vendido por período.
 - No Brasil, o checkout de Assinaturas não oferece cartão de débito.
 
-Preços para 1 dispositivo (o PC de quem conecta), decididos em 2026-12-20:
+Preços para 1 dispositivo (o PC de quem conecta), em vigor desde 2026-12-22 (antes: R$ 69,00 e R$ 599,00):
 
 | Período | Preço | Equivale por mês |
 |---|---|---|
-| Mensal | R$ 69,00 | R$ 69,00 |
-| Anual | R$ 599,00 | R$ 49,92 |
+| Mensal | R$ 39,90 | R$ 39,90 |
+| Anual | R$ 399,00 | R$ 33,25 |
 
-O anual sai R$ 229,00 (27,7%) mais barato que 12 mensais. Os valores ficam no banco, em centavos, e mudam pelo painel.
+O anual sai R$ 79,80 (16,7%) mais barato que 12 mensais. Os valores ficam no banco, em centavos, e mudam pelo painel.
 
 A partir de 2 dispositivos há **3% de desconto sobre o total** (decidido em 2026-12-20). O total é calculado em centavos, no servidor, e arredondado uma só vez, no fim:
 
 | Dispositivos | Mensal | Anual |
 |---|---|---|
-| 1 | R$ 69,00 | R$ 599,00 |
-| 2 | R$ 133,86 | R$ 1.162,06 |
-| 3 | R$ 200,79 | R$ 1.743,09 |
-| 5 | R$ 334,65 | R$ 2.905,15 |
+| 1 | R$ 39,90 | R$ 399,00 |
+| 2 | R$ 77,41 | R$ 774,06 |
+| 3 | R$ 116,11 | R$ 1.161,09 |
+| 5 | R$ 193,52 | R$ 1.935,15 |
 
 Não há período de teste: o Free cumpre esse papel.
 
@@ -330,7 +343,7 @@ Testado na conta de teste em 2026-12-20 (API de Orders, `POST /v1/orders`), sem 
 | 3 | O painel web pode usar o banco? | **Decidido (2026-12-19):** sim, sempre pela API, com 2FA e registro de tudo |
 | 4 | Quem precisa de licença? | **Decidido (2026-12-19):** quem conecta. O login funciona só na quantidade de PCs comprada |
 | 5 | "Ocultar a tela remota" pode existir? | Só no instalado, com senha, ligado pelo dono e com aviso visível. Sem isso, serve a golpes |
-| 6 | Quais planos, preços, limites e período de teste? | **Preço para 1 dispositivo decidido (2026-12-20):** R$ 69,00 por mês ou R$ 599,00 por ano. A partir de 2 dispositivos, 3% de desconto no total. Sem período de teste: o Free cumpre esse papel |
+| 6 | Quais planos, preços, limites e período de teste? | **Preço para 1 dispositivo (2026-12-22):** R$ 39,90 por mês ou R$ 399,00 por ano. A partir de 2 dispositivos, 3% de desconto no total. Sem período de teste: o Free cumpre esse papel |
 | 7 | Qual provedor de pagamento? | **Escolhido (2026-12-20):** Mercado Pago. Conferir as taxas da conta antes de definir preços |
 | 8 | O Free vale também na rede local sem internet? | Sim, com as últimas regras recebidas |
 | 9 | Por quantos dias vale a tolerância sem internet? | 7 |

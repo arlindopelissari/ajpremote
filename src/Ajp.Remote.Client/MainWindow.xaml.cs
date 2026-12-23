@@ -58,6 +58,7 @@ public partial class MainWindow : Window, IDisposable
 
         RenderContacts();
         RenderRemoteId(null);
+        RenderAccount();
         LanExpander.IsExpanded = Server is null;
         _startsWithWindows = StartupRegistration.IsEnabled;
         StartWithWindowsCheckBox.IsChecked = _startsWithWindows;
@@ -211,6 +212,8 @@ public partial class MainWindow : Window, IDisposable
         ScaleOriginalRadio.IsChecked = preferences.Scaling == ViewerScaling.Original;
         ScaleStretchRadio.IsChecked = preferences.Scaling == ViewerScaling.Stretch;
         StartFullScreenCheckBox.IsChecked = preferences.StartViewerFullScreen;
+        ShowAccountMessage(string.Empty, isError: false);
+        RenderAccount();
     }
 
     private void OnSettingsSectionChanged(object sender, SelectionChangedEventArgs e)
@@ -221,7 +224,7 @@ public partial class MainWindow : Window, IDisposable
             return;
         }
 
-        StackPanel[] sections = [GeneralSection, ConnectionSection, AccessSection, DisplaySection, AboutSection];
+        StackPanel[] sections = [GeneralSection, ConnectionSection, AccessSection, DisplaySection, AccountSection, AboutSection];
         for (var index = 0; index < sections.Length; index++)
         {
             sections[index].Visibility = index == SettingsNav.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;
@@ -352,6 +355,8 @@ public partial class MainWindow : Window, IDisposable
         _outgoingCancellation?.Cancel();
         _internetCancellation?.Cancel();
         _relay?.Dispose();
+        _licenseTimer?.Stop();
+        _accounts?.Dispose();
         _identity.Dispose();
         GC.SuppressFinalize(this);
     }

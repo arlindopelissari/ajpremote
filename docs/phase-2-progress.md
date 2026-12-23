@@ -156,6 +156,32 @@ Data: 2026-11-29
 - Executável de 78,4 MB para 65,3 MB: só as traduções pt-BR do .NET (eram 13 idiomas) e o ícone perto do relógio feito com Shell_NotifyIcon direto (`TrayIcon.cs`), sem Windows Forms. Testado: o ícone aparece e o clique reabre a janela. **Não testado:** menu do botão direito e o aviso ao esconder.
 - Removidos `src/Ajp.Remote.Operator` (fora da solução desde o ADR 0004) e o `package.json` da raiz (cópia do wrangler; o projeto usa a de `cloudflare/`).
 
+## Página da conta com compra (2026-12-21)
+
+- Visual novo da página `/conta`, nas cores do aplicativo, com tela de entrar e criar conta, situação da assinatura, dias restantes e download.
+- Compra e renovação pelo Mercado Pago (Checkout Pro, API de Orders), com o preço decidido e a confirmação feita só pelo servidor (ADR 0009). Migração `0005_purchases.sql`.
+- Revisão de segurança independente: falhas corrigidas e testadas (ADR 0009).
+- Mudança para um plano maior paga só a diferença (ADR 0009, decisão 5).
+- Testes do servidor: 54 de 54, com o Mercado Pago simulado. **Não testado:** compra no Mercado Pago de teste real e o envio real de e-mail.
+
+## Licença no aplicativo e plano Free (2026-12-21)
+
+- **Conta no aplicativo:** nova seção "Conta e plano" nas Configurações, com login, situação do plano, "Atualizar", "Sair desta conta" e a lista de PCs com "Desconectar" quando não há vaga. O rodapé mostra o plano.
+- **Licença assinada pelo servidor** e conferida com a chave pública embutida. Cada pedido é assinado pela chave do PC, e o limite de vagas é aplicado no banco (ADR 0010). Migração `0006_app_license_and_free.sql`.
+- **Conferência da licença:** ao abrir, a cada 15 minutos e antes de cada conexão, sem bloquear a conexão quando o servidor falha.
+- **Pausas do Free:** a cada 5 minutos de sessão, um anúncio desenhado pelo próprio aplicativo cobre a tela e os comandos param. "Encerrar" continua ativo. O servidor guarda a contagem das pausas.
+- **Página `/conta`:** mostra os PCs em uso.
+- **Revisão de segurança independente:** as falhas foram corrigidas e testadas (ADR 0010).
+- **Testes:** servidor 67 de 67, .NET 152 (3 ignorados) e ponta a ponta com o servidor local e até 4 cópias do aplicativo (ADR 0010).
+
+## Painel administrativo (2026-12-22)
+
+- **Endereço `/admin`,** no mesmo Worker, sempre pela API. Para entrar: senha da conta e código de um app autenticador. A 2ª etapa é configurada por um endereço enviado ao e-mail (ADR 0011). Migração `0007_admin_panel.sql`.
+- **Seções:** visão geral, clientes (assinatura de cortesia, cancelar, liberar vaga, desativar conta), preços, regra do Free, anúncios e registro.
+- **Registro de tudo** em `admin_audit`, gravado na mesma transação da mudança. O banco impede alterar ou apagar esse registro.
+- **Revisão de segurança independente:** nenhuma falha grave; os pontos apontados foram corrigidos e testados (ADR 0011).
+- **Testes:** servidor 77 de 77. **Ainda não publicado:** a migração 0007 não foi aplicada em produção e não há administrador criado.
+
 ## Limitações
 
 - Após reiniciar, o PC só fica acessível depois que o usuário entra no Windows, e alguém precisa aceitar o pedido.
