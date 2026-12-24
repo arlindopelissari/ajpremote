@@ -20,8 +20,8 @@ function assets(available = files): Fetcher {
 describe("download", () => {
   it("joins the parts in order as one attachment", async () => {
     const context = createExecutionContext();
-    const response = await downloadApp(new Request("https://x/DeskLume.exe"), assets(), context);
-    expect(response.headers.get("content-disposition")).toContain("DeskLume.exe");
+    const response = await downloadApp(new Request("https://x/Deskfly.exe"), assets(), context);
+    expect(response.headers.get("content-disposition")).toContain("Deskfly.exe");
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3, 4, 5]));
     await waitOnExecutionContext(context);
   });
@@ -29,7 +29,7 @@ describe("download", () => {
   it("fails instead of delivering a truncated file", async () => {
     const { "/app-1.bin": _, ...incomplete } = files;
     const context = createExecutionContext();
-    const response = await downloadApp(new Request("https://x/DeskLume.exe"), assets(incomplete), context);
+    const response = await downloadApp(new Request("https://x/Deskfly.exe"), assets(incomplete), context);
     await expect(response.arrayBuffer()).rejects.toThrow();
     await waitOnExecutionContext(context);
   });

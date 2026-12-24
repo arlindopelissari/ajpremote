@@ -9,7 +9,7 @@ public partial class MainWindow
     private bool _exitRequested;
     private bool _hideExplained;
 
-    private void CreateTray() => _tray = new TrayIcon("DeskLume", ShowFromTray, ExitFromTray);
+    private void CreateTray() => _tray = new TrayIcon("Deskfly", ShowFromTray, ExitFromTray);
 
     internal void ShowFromTray()
     {
@@ -46,7 +46,7 @@ public partial class MainWindow
         if (!_hideExplained)
         {
             _hideExplained = true;
-            _tray?.ShowInfo("DeskLume continua aberto", "Para fechar de vez, clique com o botão direito neste ícone e escolha Sair.");
+            _tray?.ShowInfo("Deskfly continua aberto", "Para fechar de vez, clique com o botão direito neste ícone e escolha Sair.");
         }
     }
 
@@ -61,14 +61,14 @@ public partial class MainWindow
         if (enable && !_remember)
         {
             StartWithWindowsCheckBox.IsChecked = false;
-            SetStatus("O ID não pôde ser gravado neste PC. Feche e abra o DeskLume de novo.", isError: true);
+            SetStatus("O ID não pôde ser gravado neste PC. Feche e abra o Deskfly de novo.", isError: true);
             return;
         }
 
         if (enable ? StartupRegistration.TryEnable() : StartupRegistration.TryDisable())
         {
             _startsWithWindows = enable;
-            SetStatus(enable ? "O DeskLume vai abrir quando você entrar no Windows." : "O DeskLume não abre mais com o Windows.");
+            SetStatus(enable ? "O Deskfly vai abrir quando você entrar no Windows." : "O Deskfly não abre mais com o Windows.");
         }
         else
         {

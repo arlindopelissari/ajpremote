@@ -127,8 +127,8 @@ async function completeRegistration(ctx: Context, email: string, name: string, p
   if (noticed) {
     await sendMail(ctx.env, {
       to: existing.email,
-      subject: "Você já tem uma conta no DeskLume",
-      text: `Olá.\n\nAlguém tentou criar uma conta no DeskLume com este e-mail, mas ela já existe. Se foi você e esqueceu a senha, use "Esqueci a senha" em:\n\n${ctx.origin}/conta\n\nSe não foi você, ignore este e-mail: nada foi alterado.\n\nDeskLume, da AJP Tech`
+      subject: "Você já tem uma conta no Deskfly",
+      text: `Olá.\n\nAlguém tentou criar uma conta no Deskfly com este e-mail, mas ela já existe. Se foi você e esqueceu a senha, use "Esqueci a senha" em:\n\n${ctx.origin}/conta\n\nSe não foi você, ignore este e-mail: nada foi alterado.\n\nDeskfly, da AJP Tech`
     });
   }
   await audit(ctx, existing.id, "register_existing", noticed ? "ok" : "throttled");
@@ -140,8 +140,8 @@ async function sendVerification(ctx: Context, customerId: string, email: string)
   // No name in e-mails: it was typed by whoever registered, who may not own this mailbox.
   await sendMail(ctx.env, {
     to: email,
-    subject: "Confirme seu e-mail no DeskLume",
-    text: `Olá.\n\nPara ativar sua conta no DeskLume, abra o endereço abaixo em até 24 horas:\n\n${ctx.origin}/conta#confirmar=${token}\n\nSe você não pediu esta conta, ignore este e-mail.\n\nDeskLume, da AJP Tech`
+    subject: "Confirme seu e-mail no Deskfly",
+    text: `Olá.\n\nPara ativar sua conta no Deskfly, abra o endereço abaixo em até 24 horas:\n\n${ctx.origin}/conta#confirmar=${token}\n\nSe você não pediu esta conta, ignore este e-mail.\n\nDeskfly, da AJP Tech`
   });
 }
 
@@ -286,8 +286,8 @@ async function sendReset(ctx: Context, email: string): Promise<void> {
   }
   await sendMail(ctx.env, {
     to: customer.email,
-    subject: "Nova senha do DeskLume",
-    text: `Olá.\n\nPara escolher uma nova senha, abra o endereço abaixo em até 1 hora:\n\n${ctx.origin}/conta#nova-senha=${token}\n\nSe você não pediu, ignore este e-mail: sua senha continua a mesma.\n\nDeskLume, da AJP Tech`
+    subject: "Nova senha do Deskfly",
+    text: `Olá.\n\nPara escolher uma nova senha, abra o endereço abaixo em até 1 hora:\n\n${ctx.origin}/conta#nova-senha=${token}\n\nSe você não pediu, ignore este e-mail: sua senha continua a mesma.\n\nDeskfly, da AJP Tech`
   });
   await audit(ctx, customer.id, "forgot_password", "ok");
 }
@@ -324,8 +324,8 @@ async function reset(ctx: Context): Promise<Response> {
   await audit(ctx, owner.id, "reset_password", "ok");
   background(ctx, sendMail(ctx.env, {
     to: owner.email,
-    subject: "Sua senha do DeskLume foi trocada",
-    text: `Olá.\n\nA senha da sua conta no DeskLume acabou de ser trocada, e todos os acessos abertos foram encerrados.\n\nSe não foi você, use "Esqueci a senha" agora em ${ctx.origin}/conta e escolha outra.\n\nDeskLume, da AJP Tech`
+    subject: "Sua senha do Deskfly foi trocada",
+    text: `Olá.\n\nA senha da sua conta no Deskfly acabou de ser trocada, e todos os acessos abertos foram encerrados.\n\nSe não foi você, use "Esqueci a senha" agora em ${ctx.origin}/conta e escolha outra.\n\nDeskfly, da AJP Tech`
   }));
   return json({ status: "password_changed" });
 }

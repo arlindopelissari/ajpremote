@@ -14,7 +14,8 @@ export { DeviceRelay };
 
 const CALL_TOKEN_PATTERN = /^[0-9a-f]{64}$/;
 // The second address was published before the product was renamed.
-const DOWNLOAD_PATHS = ["/desklume.exe", "/ajpremote.exe"];
+// Older names keep working, so links already shared still download the app.
+const DOWNLOAD_PATHS = ["/deskfly.exe", "/desklume.exe", "/ajpremote.exe"];
 const DAY_SECONDS = 86_400;
 
 export default {

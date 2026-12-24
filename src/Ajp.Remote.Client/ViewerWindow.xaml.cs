@@ -36,7 +36,7 @@ public partial class ViewerWindow : Window, IDisposable
     {
         _session = session ?? throw new ArgumentNullException(nameof(session));
         InitializeComponent();
-        Title = $"DeskLume — Tela de {clientName}";
+        Title = $"Deskfly — Tela de {clientName}";
         var canControl = session.GrantedScope.HasFlag(AccessScope.ControlInput);
         HeaderText.Text = canControl ? clientName : $"{clientName} — somente visualização";
         ControlCheckBox.IsChecked = canControl;

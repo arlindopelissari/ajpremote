@@ -3,6 +3,7 @@ import type { Env, RateLimiter } from "./env";
 import { HttpError, json } from "./http";
 import { DEFAULT_FREE_POLICY, readFreePolicy, type FreePolicy } from "./licenses";
 import { sendMail } from "./mailer";
+import { qrMatrix } from "./qr";
 
 /**
  * Administrative panel API (ADR 0011).
@@ -116,8 +117,8 @@ async function login(ctx: Context): Promise<Response> {
     if (issued.meta.changes === 1) {
       await sendMail(ctx.env, {
         to: customer.email,
-        subject: "Configure a verificação em duas etapas do painel DeskLume",
-        text: `Olá, ${customer.name}.\n\nPara entrar no painel administrativo do DeskLume, configure a verificação em duas etapas neste endereço, válido por 1 hora:\n\n${ctx.origin}/admin#configurar=${token}\n\nSe não foi você, troque a senha da sua conta agora em ${ctx.origin}/conta.\n\nDeskLume, da AJP Tech`
+        subject: "Configure a verificação em duas etapas do painel Deskfly",
+        text: `Olá, ${customer.name}.\n\nPara entrar no painel administrativo do Deskfly, configure a verificação em duas etapas neste endereço, válido por 1 hora:\n\n${ctx.origin}/admin#configurar=${token}\n\nSe não foi você, troque a senha da sua conta agora em ${ctx.origin}/conta.\n\nDeskfly, da AJP Tech`
       });
     }
     await audit(ctx, customer.id, "login", customer.id, null, issued.meta.changes === 1 ? "totp_setup_sent" : "totp_setup_pending");
@@ -146,8 +147,8 @@ async function login(ctx: Context): Promise<Response> {
       // The password is right but the codes are not: the owner should know someone may have the password.
       ctx.context.waitUntil(sendMail(ctx.env, {
         to: customer.email,
-        subject: "Painel DeskLume bloqueado por códigos incorretos",
-        text: `Olá, ${customer.name}.\n\nO acesso ao painel administrativo do DeskLume foi bloqueado depois de vários códigos de verificação incorretos, informados com a senha correta da sua conta.\n\nSe não foi você, troque a senha agora em ${ctx.origin}/conta.\n\nDeskLume, da AJP Tech`
+        subject: "Painel Deskfly bloqueado por códigos incorretos",
+        text: `Olá, ${customer.name}.\n\nO acesso ao painel administrativo do Deskfly foi bloqueado depois de vários códigos de verificação incorretos, informados com a senha correta da sua conta.\n\nSe não foi você, troque a senha agora em ${ctx.origin}/conta.\n\nDeskfly, da AJP Tech`
       }).catch(() => undefined));
     }
     throw new HttpError(401, "invalid_code", "Código de verificação incorreto.");
@@ -195,8 +196,10 @@ async function startTotp(ctx: Context): Promise<Response> {
     auditStatement(ctx, owner.id, "totp_start", owner.id, null, null)
   ]);
   const encoded = base32(secret);
-  const label = encodeURIComponent(`DeskLume:${owner.email}`);
-  return json({ secret: encoded, uri: `otpauth://totp/${label}?secret=${encoded}&issuer=DeskLume&algorithm=SHA1&digits=6&period=30` });
+  const label = encodeURIComponent(`Deskfly:${owner.email}`);
+  const uri = `otpauth://totp/${label}?secret=${encoded}&issuer=Deskfly&algorithm=SHA1&digits=6&period=30`;
+  // The QR code is made here, so the key never goes to an outside service; the page only draws its squares.
+  return json({ secret: encoded, uri, qr: qrMatrix(uri) });
 }
 
 async function confirmTotp(ctx: Context): Promise<Response> {

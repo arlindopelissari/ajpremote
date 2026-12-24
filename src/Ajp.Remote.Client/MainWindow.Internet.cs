@@ -120,7 +120,7 @@ public partial class MainWindow
             catch (WanRelayException exception) when (exception.Failure == WanFailure.Replaced)
             {
                 _remoteId = null;
-                RenderRemoteId("Este ID está aberto em outra janela do DeskLume.");
+                RenderRemoteId("Este ID está aberto em outra janela do Deskfly.");
                 break;
             }
             catch (WanRelayException exception)
@@ -197,9 +197,9 @@ public partial class MainWindow
     private static string DescribeInternetFailure(WanFailure failure) => failure switch
     {
         WanFailure.TargetUnavailable =>
-            "Esse ID não está disponível. Confira o número e se o DeskLume está aberto e conectado no outro PC.",
+            "Esse ID não está disponível. Confira o número e se o Deskfly está aberto e conectado no outro PC.",
         WanFailure.RateLimited => "Muitas tentativas seguidas. Aguarde um minuto.",
         WanFailure.IdentityRejected => "A identidade não foi confirmada.",
-        _ => "Sem conexão com o servidor do DeskLume."
+        _ => "Sem conexão com o servidor do Deskfly."
     };
 }

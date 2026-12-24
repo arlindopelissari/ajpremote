@@ -1,6 +1,6 @@
 # AJP Remote — especificação para implementação
 
-> Nome do produto desde 2026-12-19: **DeskLume**. "AJP Remote" permanece nos nomes internos e de arquivos do projeto. Plano comercial: `docs/desklume/plano.md`.
+> Nome do produto desde 2026-12-24: **Deskfly** (antes, DeskLume e AJP Remote). "AJP Remote" permanece nos nomes internos e de arquivos do projeto. Plano comercial: `docs/deskfly/plano.md`.
 
 ## Objetivo
 Aplicativo próprio de suporte remoto corporativo Windows, em português brasileiro, com acesso assistido, cliente portátil e infraestrutura Cloudflare serverless. Não depender de AnyDesk, RustDesk, VPS, SQL Server ou servidor Windows central. O domínio real será informado posteriormente; usar `remote.example.com` como placeholder.

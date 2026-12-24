@@ -40,7 +40,7 @@ public sealed record AppPreferences(
 }
 
 /// <summary>
-/// Sign-in of this PC to a DeskLume account. The token only works together with this PC's key; the license is kept
+/// Sign-in of this PC to a Deskfly account. The token only works together with this PC's key; the license is kept
 /// signed, as the server sent it, and is checked again every time it is read.
 /// </summary>
 public sealed record AccountLink(string Email, string DeviceId, string Token, string LicensePayload, string LicenseSignature, long HighestSeenUnixSeconds)

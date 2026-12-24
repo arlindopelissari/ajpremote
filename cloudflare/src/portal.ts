@@ -69,7 +69,7 @@ const HTML = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1b1f4b">
-<title>Minha conta · DeskLume</title>
+<title>Minha conta · Deskfly</title>
 <link rel="stylesheet" href="/conta/app.css">
 <script src="/conta/app.js" defer></script>
 </head>
@@ -78,7 +78,7 @@ const HTML = `<!DOCTYPE html>
 
 <div id="screen-auth" class="auth" hidden>
   <aside class="brand">
-    <div class="brand-top">${LOGO}<span class="wordmark">DeskLume</span></div>
+    <div class="brand-top">${LOGO}<span class="wordmark">Deskfly</span></div>
     <div class="brand-copy">
       <h1>Suporte remoto simples, rápido e seguro.</h1>
       <p>Gerencie sua assinatura, acompanhe a validade e renove quando quiser.</p>
@@ -94,7 +94,7 @@ const HTML = `<!DOCTYPE html>
   <main class="auth-main">
     <section id="view-login" class="panel" hidden>
       <h2>Entrar</h2>
-      <p class="lead">Use o e-mail e a senha da sua conta DeskLume.</p>
+      <p class="lead">Use o e-mail e a senha da sua conta Deskfly.</p>
       <form id="form-login" novalidate>
         <label class="field"><span>E-mail</span><input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="voce@empresa.com.br"></label>
         ${passwordField("password", "Senha", "current-password", false)}
@@ -141,10 +141,10 @@ const HTML = `<!DOCTYPE html>
 
 <div id="screen-account" class="shell" hidden>
   <nav class="side" aria-label="Menu">
-    <div class="brand-top side-brand">${LOGO}<span class="wordmark">DeskLume</span></div>
+    <div class="brand-top side-brand">${LOGO}<span class="wordmark">Deskfly</span></div>
     <a class="nav-item active" href="#plano">${ICONS.crown}<span>Assinatura e planos</span></a>
     <a class="nav-item" href="#faturas">${ICONS.receipt}<span>Faturas</span></a>
-    <a class="nav-item" href="/desklume.exe" download>${ICONS.download}<span>Baixar o DeskLume</span></a>
+    <a class="nav-item" href="/deskfly.exe" download>${ICONS.download}<span>Baixar o Deskfly</span></a>
     <div class="side-help">
       <strong>${ICONS.help}<span>Precisa de ajuda?</span></strong>
       <p>Fale com o suporte da AJP Tech para mudar ou reduzir o plano.</p>
@@ -196,14 +196,14 @@ const HTML = `<!DOCTYPE html>
             </div>
             <span class="meter-pct" id="devices-pct"></span>
           </div>
-          <p class="muted usage-note" id="free-note">Você está no plano Free. Assine para usar o DeskLume com licença nos seus computadores.</p>
+          <p class="muted usage-note" id="free-note">Você está no plano Free. Assine para usar o Deskfly com licença nos seus computadores.</p>
         </section>
       </div>
 
       <div class="actions">
         <button type="button" class="btn primary" id="go-upgrade">${ICONS.up}<span id="go-upgrade-text">Fazer upgrade</span></button>
         <button type="button" class="btn ghost" id="go-renew">${ICONS.renew}<span>Renovar</span></button>
-        <a class="btn ghost" href="/desklume.exe" download>${ICONS.download}<span>Baixar o DeskLume</span></a>
+        <a class="btn ghost" href="/deskfly.exe" download>${ICONS.download}<span>Baixar o Deskfly</span></a>
         <button type="button" id="recheck" class="btn ghost" hidden>${ICONS.renew}<span>Já paguei, verificar de novo</span></button>
       </div>
 
@@ -260,7 +260,7 @@ const HTML = `<!DOCTYPE html>
 
       <div class="bottom-grid">
         <section class="card">
-          <h2 class="with-icon">${ICONS.award}<span>Benefícios do DeskLume</span></h2>
+          <h2 class="with-icon">${ICONS.award}<span>Benefícios do Deskfly</span></h2>
           <div class="benefits">
             <div><span class="b-icon">${ICONS.id}</span><p><strong>Acesso por ID</strong><small>Cada computador tem um ID fixo. É só informar e conectar.</small></p></div>
             <div><span class="b-icon">${ICONS.shield}</span><p><strong>Segurança</strong><small>Conexão criptografada e acesso só com permissão.</small></p></div>
@@ -277,7 +277,7 @@ const HTML = `<!DOCTYPE html>
           <p class="muted empty" id="invoice-empty">Nenhuma fatura ainda.</p>
         </section>
       </div>
-      <footer class="foot">DeskLume · AJP Tech</footer>
+      <footer class="foot">Deskfly · AJP Tech</footer>
     </main>
   </div>
 </div>
@@ -535,7 +535,7 @@ const JS = `"use strict";
   const STATUS = { active: "Ativa", past_due: "Pagamento pendente", canceled: "Cancelada", expired: "Vencida" };
   const ERRORS = {
     invalid_credentials: "E-mail ou senha incorretos.",
-    email_not_verified: "Confirme o e-mail antes de entrar. Procure a mensagem do DeskLume na sua caixa de entrada.",
+    email_not_verified: "Confirme o e-mail antes de entrar. Procure a mensagem do Deskfly na sua caixa de entrada.",
     invalid_email: "Confira o e-mail.",
     invalid_name: "Confira o nome.",
     weak_password: "A senha precisa ter pelo menos 10 caracteres e não pode ser o e-mail.",
@@ -629,7 +629,7 @@ const JS = `"use strict";
     byId("account-name").textContent = account.name;
     byId("account-email").textContent = account.email;
     byId("avatar").textContent = (account.name || "?").trim().split(" ").filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
-    document.title = "Assinatura e planos · DeskLume";
+    document.title = "Assinatura e planos · Deskfly";
     const rows = document.querySelectorAll(".meter-row");
     if (!sub) {
       byId("status").textContent = "Seu plano atual";
@@ -764,7 +764,7 @@ const JS = `"use strict";
     byId("more").disabled = choice.devices >= max;
     byId("buy-lead").textContent = active
       ? "Para aumentar o plano ou os dispositivos, você paga só a diferença."
-      : "Escolha o período e quantos computadores vão usar o DeskLume.";
+      : "Escolha o período e quantos computadores vão usar o Deskfly.";
     const offer = priceOf(choice.plan);
     byId("offer-name").textContent = "Plano " + (PLAN[choice.plan] || choice.plan);
     byId("offer-price").textContent = offer ? money.format(offer.priceCents / 100) : "—";

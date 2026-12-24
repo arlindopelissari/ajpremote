@@ -159,7 +159,7 @@ describe("buying a subscription", () => {
     expect(sent?.body).toMatchObject({
       type: "online", processing_mode: "manual", total_amount: "133.86",
       external_reference: sent?.headers.get("x-idempotency-key"),
-      items: [{ unit_price: "133.86", quantity: 1, title: "DeskLume Mensal – 2 dispositivos" }],
+      items: [{ unit_price: "133.86", quantity: 1, title: "Deskfly Mensal – 2 dispositivos" }],
       config: { online: { success_url: `${origin}/conta?retorno=pagamento`, auto_return: "all" } }
     });
 
@@ -237,7 +237,7 @@ describe("buying a subscription", () => {
 
     const started = await (await checkout(who, "monthly", 3)).json<{ amountCents: number; kind: string }>();
     expect(started.kind).toBe("upgrade");
-    expect(provider.requests.at(-1)?.body).toMatchObject({ items: [{ title: "DeskLume – mudança para Mensal – 3 dispositivos" }] });
+    expect(provider.requests.at(-1)?.body).toMatchObject({ items: [{ title: "Deskfly – mudança para Mensal – 3 dispositivos" }] });
     provider.pay(provider.lastOrderId());
     await env.DB.prepare("UPDATE purchases SET checked_at = NULL").run();
     expect(await (await call(who, "/v1/account/checkout/confirm", {})).json()).toEqual({ result: "paid" });

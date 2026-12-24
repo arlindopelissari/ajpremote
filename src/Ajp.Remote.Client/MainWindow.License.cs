@@ -11,7 +11,7 @@ using Ajp.Remote.Transport.Wan;
 namespace Ajp.Remote.Client;
 
 /// <summary>
-/// Sign-in to the DeskLume account and the license of whoever connects (ADR 0010). The server decides the license and
+/// Sign-in to the Deskfly account and the license of whoever connects (ADR 0010). The server decides the license and
 /// signs it; this only checks the signature. A problem here never ends an open session: at worst it becomes Free.
 /// </summary>
 public partial class MainWindow
@@ -20,7 +20,7 @@ public partial class MainWindow
     private static readonly TimeSpan PauseReportLimit = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan LicenseTimerInterval = TimeSpan.FromMinutes(15);
 
-    /// <summary>Set at build time (DeskLumeLicenseKey); without it, or without a server, there is no license to check.</summary>
+    /// <summary>Set at build time (DeskflyLicenseKey); without it, or without a server, there is no license to check.</summary>
     private static readonly LicenseVerifier? Verifier = CreateVerifier();
 
     private readonly FreePauseCounter _pauseCounter = new();
@@ -35,13 +35,13 @@ public partial class MainWindow
 
     private static bool LicensingEnabled => Server is not null && Verifier is not null;
 
-    /// <summary>Hosts an ad button may open: the DeskLume site and the server the app talks to.</summary>
+    /// <summary>Hosts an ad button may open: the Deskfly site and the server the app talks to.</summary>
     private static string[] AllowedAdHosts => Server is null ? ["ajptech.com.br"] : ["ajptech.com.br", Server.IdnHost];
 
     private static LicenseVerifier? CreateVerifier()
     {
         var value = Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>()
-            .FirstOrDefault(attribute => attribute.Key == "DeskLumeLicenseKey")?.Value;
+            .FirstOrDefault(attribute => attribute.Key == "DeskflyLicenseKey")?.Value;
         try
         {
             return value is { Length: > 0 } ? new LicenseVerifier(Convert.FromBase64String(value)) : null;
@@ -165,7 +165,7 @@ public partial class MainWindow
         catch (AccountServiceException exception) when (exception.Failure == AccountFailure.SignedOut)
         {
             UpdateProfile(_profile with { Account = null });
-            SetStatus("Este PC saiu da sua conta DeskLume (desconectado pela conta ou por outro PC). Entre de novo nas Configurações.", isError: true);
+            SetStatus("Este PC saiu da sua conta Deskfly (desconectado pela conta ou por outro PC). Entre de novo nas Configurações.", isError: true);
         }
         catch (AccountServiceException exception)
         {
@@ -215,7 +215,7 @@ public partial class MainWindow
         var password = AccountPasswordBox.Password;
         if (!LicensingEnabled)
         {
-            ShowAccountMessage("Esta versão do DeskLume não tem servidor configurado.", isError: true);
+            ShowAccountMessage("Esta versão do Deskfly não tem servidor configurado.", isError: true);
             return;
         }
 
@@ -227,7 +227,7 @@ public partial class MainWindow
 
         if (email.Length is < 3 or > 254 || !email.Contains('@', StringComparison.Ordinal) || password.Length == 0)
         {
-            ShowAccountMessage("Informe o e-mail e a senha da sua conta DeskLume.", isError: true);
+            ShowAccountMessage("Informe o e-mail e a senha da sua conta Deskfly.", isError: true);
             return;
         }
 
@@ -274,7 +274,7 @@ public partial class MainWindow
             return;
         }
 
-        if (MessageBox.Show(this, "Sair da conta neste PC? Ele libera a vaga e volta ao plano Free.", "DeskLume",
+        if (MessageBox.Show(this, "Sair da conta neste PC? Ele libera a vaga e volta ao plano Free.", "Deskfly",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
         {
             return;
@@ -291,7 +291,7 @@ public partial class MainWindow
         }
 
         if (MessageBox.Show(this, $"Desconectar o PC {RemoteId.Format(target)} da sua conta? Ele volta ao plano Free e este PC pode ocupar a vaga.",
-                "DeskLume", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                "Deskfly", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
         {
             return;
         }
@@ -304,7 +304,7 @@ public partial class MainWindow
     {
         if (_accounts is not { } accounts || _remoteId is not { } id || _accountBusy)
         {
-            ShowAccountMessage("Sem conexão com o servidor do DeskLume. Tente de novo quando o ID aparecer na tela.", isError: true);
+            ShowAccountMessage("Sem conexão com o servidor do Deskfly. Tente de novo quando o ID aparecer na tela.", isError: true);
             return;
         }
 

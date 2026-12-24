@@ -5,7 +5,7 @@
 
 ## Contexto
 
-A compra já funciona na página `/conta` (ADR 0009), mas o aplicativo ainda não sabia da assinatura. O plano (`docs/desklume/plano.md`, etapas 4 e 5) pede:
+A compra já funciona na página `/conta` (ADR 0009), mas o aplicativo ainda não sabia da assinatura. O plano (`docs/deskfly/plano.md`, etapas 4 e 5) pede:
 - login na conta dentro do aplicativo;
 - licença assinada pelo servidor;
 - limite de PCs por assinatura;
@@ -25,7 +25,7 @@ A compra já funciona na página `/conta` (ADR 0009), mas o aplicativo ainda nã
 3. **O servidor decide e assina a licença** (ECDSA P-256, segredo `LICENSE_SIGNING_KEY`).
    - Estados: `free`, `active`, `expired` e `device_limit`.
    - O conteúdo traz o PC, o plano, as vagas, o vencimento, a hora de emissão, quando conferir de novo (6 horas) e a tolerância sem servidor (7 dias).
-   - O aplicativo só confere a assinatura com a chave pública embutida (`DeskLumeLicenseKey` no csproj) e o ID do PC.
+   - O aplicativo só confere a assinatura com a chave pública embutida (`DeskflyLicenseKey` no csproj, antes `DeskLumeLicenseKey`) e o ID do PC.
 4. **Relógio que não volta.**
    - O aplicativo guarda a maior hora já vista, então atrasar o relógio do Windows não estende a licença.
    - Uma resposta nova do servidor corrige um relógio adiantado.

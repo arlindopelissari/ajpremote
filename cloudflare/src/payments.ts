@@ -185,7 +185,7 @@ export async function startCheckout(env: Env, request: Request, address: string)
     // In test mode the payer is Mercado Pago's test buyer, so a real e-mail is never mixed with test users.
     payer: { email: paymentMode(env) === "test" && env.PAYMENT_TEST_PAYER_EMAIL ? env.PAYMENT_TEST_PAYER_EMAIL : customer.email },
     items: [{
-      title: `DeskLume ${upgrade ? "– mudança para " : ""}${PLAN_NAMES[plan.id]} – ${devices} dispositivo${devices > 1 ? "s" : ""}`,
+      title: `Deskfly ${upgrade ? "– mudança para " : ""}${PLAN_NAMES[plan.id]} – ${devices} dispositivo${devices > 1 ? "s" : ""}`,
       unit_price: money(amount),
       quantity: 1
     }],

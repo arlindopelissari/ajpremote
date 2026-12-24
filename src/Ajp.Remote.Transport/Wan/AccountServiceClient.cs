@@ -45,7 +45,7 @@ public sealed record FreePolicyAnswer(int Version, int IntervalSeconds, IReadOnl
 public sealed record CampaignAnswer(string Id, string Title, string Body, string? ButtonText, string? TargetUrl);
 
 /// <summary>
-/// The app's side of the DeskLume account API. Every request carries a proof signed with this PC's key, so a copied
+/// The app's side of the Deskfly account API. Every request carries a proof signed with this PC's key, so a copied
 /// token or license is useless on another PC. Passwords go only to the server, over HTTPS, and are never stored.
 /// </summary>
 public sealed class AccountServiceClient : IDisposable
@@ -164,7 +164,7 @@ public sealed class AccountServiceClient : IDisposable
         }
         catch (Exception exception) when (exception is CryptographicException or ObjectDisposedException or InvalidOperationException)
         {
-            throw new AccountServiceException(AccountFailure.Unavailable, "A identidade deste PC não conseguiu assinar o pedido. Feche e abra o DeskLume.", exception);
+            throw new AccountServiceException(AccountFailure.Unavailable, "A identidade deste PC não conseguiu assinar o pedido. Feche e abra o Deskfly.", exception);
         }
 
         return new Dictionary<string, object>
@@ -222,20 +222,20 @@ public sealed class AccountServiceClient : IDisposable
     private static AccountServiceException Describe(HttpStatusCode status, string? code) => code switch
     {
         "invalid_credentials" => new(AccountFailure.WrongCredentials, "E-mail ou senha incorretos."),
-        "email_not_verified" => new(AccountFailure.EmailNotVerified, "Confirme o e-mail antes de entrar. Procure a mensagem do DeskLume na sua caixa de entrada."),
+        "email_not_verified" => new(AccountFailure.EmailNotVerified, "Confirme o e-mail antes de entrar. Procure a mensagem do Deskfly na sua caixa de entrada."),
         "signed_out" => new(AccountFailure.SignedOut, "Este PC saiu da conta. Entre de novo."),
         "clock_skew" => new(AccountFailure.ClockSkew, "O relógio deste PC está errado. Acerte a data e a hora do Windows."),
         "device_not_verified" or "invalid_device" => new(AccountFailure.DeviceNotVerified, "Este PC ainda não foi reconhecido pelo servidor. Espere o ID aparecer e tente de novo."),
-        "temporary_device" => new(AccountFailure.DeviceNotVerified, "Este PC está com um ID temporário, que muda a cada abertura. Feche e abra o DeskLume de novo."),
+        "temporary_device" => new(AccountFailure.DeviceNotVerified, "Este PC está com um ID temporário, que muda a cada abertura. Feche e abra o Deskfly de novo."),
         "too_many_releases" => new(AccountFailure.TooManyReleases, "Limite de trocas de PC do mês atingido. Fale com o suporte."),
         "rate_limited" => new(AccountFailure.RateLimited, "Muitas tentativas. Espere um minuto."),
         "licenses_unavailable" => new(AccountFailure.Unavailable, "As licenças estão indisponíveis no momento. Tente mais tarde."),
         _ when status == HttpStatusCode.TooManyRequests => new(AccountFailure.RateLimited, "Muitas tentativas. Espere um minuto."),
-        _ => new(AccountFailure.ServerUnreachable, "O servidor do DeskLume não respondeu como esperado."),
+        _ => new(AccountFailure.ServerUnreachable, "O servidor do Deskfly não respondeu como esperado."),
     };
 
     private static AccountServiceException Unreachable(Exception exception) =>
-        new(AccountFailure.ServerUnreachable, "Sem conexão com o servidor do DeskLume.", exception);
+        new(AccountFailure.ServerUnreachable, "Sem conexão com o servidor do Deskfly.", exception);
 
     private static LicenseAnswer Check(LicenseAnswer? answer, bool requireToken)
     {

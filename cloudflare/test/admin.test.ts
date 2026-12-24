@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import worker from "../src/index";
 import { ADMIN_COOKIE, totpCode } from "../src/admin";
 import { testOutbox } from "../src/mailer";
+import { qrMatrix } from "../src/qr";
 
 const origin = "https://remote.example.com";
 const password = "senha-forte-123";
@@ -64,8 +65,10 @@ async function admin(): Promise<{ email: string; id: string; secret: Uint8Array 
   const token = testOutbox.filter((mail) => mail.to === owner.email).at(-1)?.text.match(/#configurar=([0-9a-f]{64})/)?.[1];
   expect(token).toBeDefined();
   const started = await send("/v1/admin/totp/start", { token });
-  const { secret, uri } = await started.json<{ secret: string; uri: string }>();
+  const { secret, uri, qr } = await started.json<{ secret: string; uri: string; qr: string[] }>();
   expect(uri).toContain(`secret=${secret}`);
+  // The QR code carries the same address, made by the server.
+  expect(qr).toEqual(qrMatrix(uri));
   const bytes = decodeBase32(secret);
   expect((await send("/v1/admin/totp/confirm", { token, code: "000000" === await totpCode(bytes, step()) ? "111111" : "000000" })).status).toBe(401);
   expect((await send("/v1/admin/totp/confirm", { token, code: await totpCode(bytes, step()) })).status).toBe(200);

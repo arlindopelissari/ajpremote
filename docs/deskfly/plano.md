@@ -1,8 +1,8 @@
-# DeskLume: arquitetura e plano
+# Deskfly: arquitetura e plano
 
 - **Data:** 2026-12-19
 - **Situação:** em execução. Andamento por etapa na seção 7; detalhes em `docs/phase-2-progress.md`.
-- **Premissa:** o DeskLume é a evolução comercial do AJP Remote. O mesmo código gera a versão instalada e a portátil.
+- **Premissa:** o Deskfly é a evolução comercial do AJP Remote. O mesmo código gera a versão instalada e a portátil.
 
 ## 1. Arquitetura
 
@@ -134,7 +134,7 @@ O portátil mostra essas opções desativadas, com o motivo e o botão "Instalar
 - O backup é um arquivo protegido por senha. Restaurá-lo troca a chave no servidor, e a cópia antiga deixa de valer.
 - Um PC clonado por imagem de disco é detectado quando os dois ficam conectados. O mais novo é recusado e recebe um aviso.
 
-**Logs:** `%ProgramData%\DeskLume\logs`, sem senhas nem tokens.
+**Logs:** `%ProgramData%\Deskfly\logs`, sem senhas nem tokens.
 
 ## 5. Autenticação e licença
 
@@ -283,7 +283,7 @@ Conferido na documentação oficial em 2026-12-20.
 | Forma | Produto do Mercado Pago | Renovação |
 |---|---|---|
 | Cartão de crédito ou saldo Mercado Pago | Assinaturas (`/preapproval`, checkout pelo `init_point`) | Automática |
-| Pix, boleto ou cartão, por período (por exemplo, 12 meses) | Checkout Pro, pela API de Orders | Manual: o DeskLume avisa antes de vencer e gera nova cobrança |
+| Pix, boleto ou cartão, por período (por exemplo, 12 meses) | Checkout Pro, pela API de Orders | Manual: o Deskfly avisa antes de vencer e gera nova cobrança |
 
 - **Pix não serve para a assinatura automática.** Pix e boleto deixam de ser aceitos em Assinaturas depois de 15/03/2027, e o Pix Automático não é oferecido nesse produto. Por isso o Pix é vendido por período.
 - No Brasil, o checkout de Assinaturas não oferece cartão de débito.
@@ -329,16 +329,17 @@ Testado na conta de teste em 2026-12-20 (API de Orders, `POST /v1/orders`), sem 
 
 ## Troca do nome
 
-- Muda o que o usuário vê: título, ícone, instalador, arquivo `DeskLume.exe`, textos e endereço de download.
-- Os dados da pasta `AJP Remote` são levados para a nova, e o ID continua o mesmo. A inicialização com o Windows também é atualizada.
-- Nomes internos que fazem parte da conexão (como `ajp-remote-v1`) ficam como estão, para versões antigas e novas continuarem conversando.
-- DeskLume é só o nome do programa; a desenvolvedora é a AJP Tech (decidido em 2026-12-20). O endereço continua sendo `remote.ajptech.com.br`, sem domínio próprio para o DeskLume.
+- O programa se chamou AJP Remote, depois DeskLume (2026-12-19) e agora **Deskfly** (2026-12-24, ADR 0012), um nome mais fácil de guardar.
+- Muda o que o usuário vê: título, instalador, arquivo `Deskfly.exe`, textos, e-mails, página da conta, painel e endereço de download (`/deskfly.exe`; `/desklume.exe` e `/ajpremote.exe` continuam funcionando).
+- Os dados das pastas `DeskLume` e `AJP Remote` são copiados para a nova, e o ID continua o mesmo. A inicialização com o Windows também é atualizada.
+- Nomes internos que fazem parte da conexão e das assinaturas (como `ajp-remote-v1`, `desklume-app-v1` e `desklume-license`) ficam como estão, para versões antigas e novas continuarem conversando.
+- Deskfly é só o nome do programa; a desenvolvedora é a AJP Tech. O endereço continua sendo `remote.ajptech.com.br`.
 
 ## 8. Decisões
 
 | # | Pergunta | Recomendação |
 |---|---|---|
-| 1 | Nome: **DeskLume** (decidido em 2026-12-19). Qual domínio? | **Decidido (2026-12-20):** continua `remote.ajptech.com.br`. Verificar o nome no INPI antes do lançamento comercial |
+| 1 | Nome: **Deskfly** (decidido em 2026-12-24; antes DeskLume). Qual domínio? | **Decidido (2026-12-20):** continua `remote.ajptech.com.br`. Verificar o nome no INPI antes do lançamento comercial |
 | 2 | O Free exige conta? | **Decidido (2026-12-19):** não. Conta só para plano pago |
 | 3 | O painel web pode usar o banco? | **Decidido (2026-12-19):** sim, sempre pela API, com 2FA e registro de tudo |
 | 4 | Quem precisa de licença? | **Decidido (2026-12-19):** quem conecta. O login funciona só na quantidade de PCs comprada |

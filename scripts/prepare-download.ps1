@@ -4,7 +4,7 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
-$source = Join-Path $repositoryRoot 'artifacts/portable/DeskLume.exe'
+$source = Join-Path $repositoryRoot 'artifacts/portable/Deskfly.exe'
 $target = Join-Path $repositoryRoot 'cloudflare/public'
 $partBytes = 20MB
 

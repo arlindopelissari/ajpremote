@@ -46,7 +46,7 @@ public partial class MainWindow : Window, IDisposable
             _remember = !isBlocked && _store.TrySave(_profile);
             if (!_remember)
             {
-                SetStatus("Não foi possível ler ou gravar o ID neste PC. Este é temporário; feche e abra o DeskLume de novo.", isError: true);
+                SetStatus("Não foi possível ler ou gravar o ID neste PC. Este é temporário; feche e abra o Deskfly de novo.", isError: true);
             }
         }
 

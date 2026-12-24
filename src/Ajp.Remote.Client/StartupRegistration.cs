@@ -12,16 +12,19 @@ internal static class StartupRegistration
 {
     public const string BackgroundArgument = "--background";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "DeskLume";
+    private const string ValueName = "Deskfly";
 
     private static readonly string InstalledPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "DeskLume", "DeskLume.exe");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Deskfly", "Deskfly.exe");
 
-    // Names used before the product was renamed.
-    private const string LegacyValueName = "AJP Remote";
-
-    private static readonly string LegacyInstalledPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AJP Remote", "AJP-Remote.exe");
+    // Entries and copies made under the product's earlier names (DeskLume, AJP Remote).
+    private static readonly (string ValueName, string Path)[] Legacy =
+    [
+        ("DeskLume", System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "DeskLume", "DeskLume.exe")),
+        ("AJP Remote", System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AJP Remote", "AJP-Remote.exe"))
+    ];
 
     private static string Command => $"\"{InstalledPath}\" {BackgroundArgument}";
 
@@ -33,7 +36,7 @@ internal static class StartupRegistration
             {
                 using var key = Registry.CurrentUser.OpenSubKey(RunKey);
                 return string.Equals(key?.GetValue(ValueName) as string, Command, StringComparison.OrdinalIgnoreCase) ||
-                    key?.GetValue(LegacyValueName) is string;
+                    Legacy.Any(item => key?.GetValue(item.ValueName) is string);
             }
             catch (Exception exception) when (IsAccessFailure(exception))
             {
@@ -50,8 +53,12 @@ internal static class StartupRegistration
             InstallCopy();
             using var key = Registry.CurrentUser.CreateSubKey(RunKey);
             key.SetValue(ValueName, Command);
-            key.DeleteValue(LegacyValueName, throwOnMissingValue: false);
-            TryDeleteFile(LegacyInstalledPath);
+            foreach (var (valueName, path) in Legacy)
+            {
+                key.DeleteValue(valueName, throwOnMissingValue: false);
+                TryDeleteFile(path);
+            }
+
             return true;
         }
         catch (Exception exception) when (IsAccessFailure(exception))
@@ -67,7 +74,10 @@ internal static class StartupRegistration
             using (var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true))
             {
                 key?.DeleteValue(ValueName, throwOnMissingValue: false);
-                key?.DeleteValue(LegacyValueName, throwOnMissingValue: false);
+                foreach (var (valueName, _) in Legacy)
+                {
+                    key?.DeleteValue(valueName, throwOnMissingValue: false);
+                }
             }
         }
         catch (Exception exception) when (IsAccessFailure(exception))
@@ -76,7 +86,10 @@ internal static class StartupRegistration
         }
 
         TryDeleteFile(InstalledPath);
-        TryDeleteFile(LegacyInstalledPath);
+        foreach (var (_, path) in Legacy)
+        {
+            TryDeleteFile(path);
+        }
         return true;
     }
 

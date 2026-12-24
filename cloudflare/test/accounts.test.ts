@@ -67,7 +67,7 @@ describe("customer accounts", () => {
     const who = client();
     expect((await call(who, "/v1/account/register", { name: "Maria Silva", email, password: "senha-forte-123" })).status).toBe(202);
     expect(testOutbox).toHaveLength(1);
-    expect(testOutbox[0]?.subject).toBe("Confirme seu e-mail no DeskLume");
+    expect(testOutbox[0]?.subject).toBe("Confirme seu e-mail no Deskfly");
 
     const early = await call(who, "/v1/account/login", { email, password: "senha-forte-123" });
     expect(early.status).toBe(403);
@@ -122,7 +122,7 @@ describe("customer accounts", () => {
     expect(again.status).toBe(fresh.status);
     expect(await again.json()).toEqual(await fresh.json());
     // The owner is told by e-mail; the account keeps its name and password.
-    expect(testOutbox.find((mail) => mail.to === email)?.subject).toBe("Você já tem uma conta no DeskLume");
+    expect(testOutbox.find((mail) => mail.to === email)?.subject).toBe("Você já tem uma conta no Deskfly");
     expect((await call(client(), "/v1/account/login", { email, password: "senha-forte-123" })).status).toBe(200);
 
     const forgotKnown = await call(client(), "/v1/account/forgot", { email });
@@ -146,7 +146,7 @@ describe("customer accounts", () => {
     expect((await call(browser, "/v1/account/me")).status).toBe(401);
     expect((await call(client(), "/v1/account/login", { email, password: "senha-forte-123" })).status).toBe(401);
     expect((await call(client(), "/v1/account/login", { email, password: "nova-senha-boa-456" })).status).toBe(200);
-    expect(testOutbox.some((mail) => mail.to === email && mail.subject === "Sua senha do DeskLume foi trocada")).toBe(true);
+    expect(testOutbox.some((mail) => mail.to === email && mail.subject === "Sua senha do Deskfly foi trocada")).toBe(true);
   });
 
   it("refuses requests from other sites and weak or malformed input", async () => {
@@ -220,8 +220,8 @@ describe("customer accounts", () => {
       expect((await call(client(), "/v1/account/forgot", { email })).status).toBe(202);
       expect((await call(client(), "/v1/account/register", { name: "X", email, password: "outra-senha-qualquer" })).status).toBe(202);
     }
-    expect(testOutbox.filter((mail) => mail.subject === "Nova senha do DeskLume")).toHaveLength(1);
-    expect(testOutbox.filter((mail) => mail.subject === "Você já tem uma conta no DeskLume")).toHaveLength(1);
+    expect(testOutbox.filter((mail) => mail.subject === "Nova senha do Deskfly")).toHaveLength(1);
+    expect(testOutbox.filter((mail) => mail.subject === "Você já tem uma conta no Deskfly")).toHaveLength(1);
   });
 
   it("serves the page with a strict content policy", async () => {

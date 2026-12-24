@@ -1,7 +1,7 @@
 <Window x:Class="Ajp.Remote.Client.ViewerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DeskLume — Tela do cliente" Height="720" Width="1200"
+        Title="Deskfly — Tela do cliente" Height="720" Width="1200"
         MinHeight="300" MinWidth="480" WindowStartupLocation="CenterScreen" Background="#202020">
     <DockPanel>
         <Border DockPanel.Dock="Top" Background="#2D2D2D" Padding="10,6">

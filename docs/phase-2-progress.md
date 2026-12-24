@@ -182,6 +182,12 @@ Data: 2026-11-29
 - **Revisão de segurança independente:** nenhuma falha grave; os pontos apontados foram corrigidos e testados (ADR 0011).
 - **Testes:** servidor 77 de 77. **Ainda não publicado:** a migração 0007 não foi aplicada em produção e não há administrador criado.
 
+## Novo nome: Deskfly (0.16.0, 2026-12-24)
+
+- O programa passa a se chamar **Deskfly**: janelas, arquivo `Deskfly.exe`, página da conta, painel, e-mails e download `/deskfly.exe` (ADR 0012).
+- O ID, a conta e o início com o Windows são levados do DeskLume para o Deskfly. Os textos internos das assinaturas não mudam, então a versão 0.15.0 continua funcionando.
+- Testes: servidor 77 de 77; .NET 152 (3 ignorados); cópia do ID conferida com o aplicativo compilado.
+
 ## Limitações
 
 - Após reiniciar, o PC só fica acessível depois que o usuário entra no Windows, e alguém precisa aceitar o pedido.

@@ -35,7 +35,7 @@ internal sealed partial class TrayIcon : IDisposable
         _open = open;
         _exit = exit;
         // A hidden top-level window (not message-only) so it also receives Explorer's TaskbarCreated broadcast.
-        _window = new HwndSource(new HwndSourceParameters("DeskLumeTray") { Width = 0, Height = 0, WindowStyle = 0 });
+        _window = new HwndSource(new HwndSourceParameters("DeskflyTray") { Width = 0, Height = 0, WindowStyle = 0 });
         _window.AddHook(OnMessage);
         _taskbarCreated = RegisterWindowMessageW("TaskbarCreated");
         _icon = Environment.ProcessPath is { } path && ExtractIconExW(path, 0, IntPtr.Zero, out var small, 1) > 0 && small != IntPtr.Zero

@@ -55,7 +55,7 @@ public partial class IncomingSessionWindow : Window
         ArgumentNullException.ThrowIfNull(snapshot);
         if (snapshot.State == SessionState.Connected)
         {
-            Title = "DeskLume — Acesso em andamento";
+            Title = "Deskfly — Acesso em andamento";
             HeaderText.Text = "Sua tela está sendo vista";
             HeaderBorder.Background = (Brush)FindResource("Danger");
             // Only within what was granted: the box can pause control, never add it.

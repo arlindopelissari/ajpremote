@@ -91,7 +91,7 @@ async function activate(request: Request, env: Env, context: ExecutionContext, a
   const temporary = await env.DB.prepare("SELECT is_temporary AS temporary FROM devices WHERE id = ?1").bind(deviceId)
     .first<{ temporary: number }>();
   // A temporary ID changes on every start: it would leave a seat behind each time.
-  if (temporary?.temporary) throw new HttpError(409, "temporary_device", "Este PC está com um ID temporário. Feche e abra o DeskLume de novo.");
+  if (temporary?.temporary) throw new HttpError(409, "temporary_device", "Este PC está com um ID temporário. Feche e abra o Deskfly de novo.");
   const customer = await verifyAppCredentials(request, env, context, address, body.email, body.password);
   const token = randomToken();
   const now = nowSeconds();

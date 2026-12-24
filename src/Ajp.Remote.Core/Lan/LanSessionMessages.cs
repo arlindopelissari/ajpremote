@@ -36,9 +36,9 @@ public static class LanSessionMessages
         LanConnectionFailure.ConnectionRefused =>
             "O outro PC não está permitindo pedidos de acesso, ou a porta está diferente.",
         LanConnectionFailure.TimedOut =>
-            "O outro PC não respondeu. Confirme se ele permite pedidos de acesso e se o Firewall do Windows libera o DeskLume na rede privada.",
+            "O outro PC não respondeu. Confirme se ele permite pedidos de acesso e se o Firewall do Windows libera o Deskfly na rede privada.",
         LanConnectionFailure.FirewallOrNetworkUnavailable =>
-            "A rede ou o firewall bloqueou a conexão. O DeskLume não altera o firewall; libere o aplicativo na rede privada.",
+            "A rede ou o firewall bloqueou a conexão. O Deskfly não altera o firewall; libere o aplicativo na rede privada.",
         LanConnectionFailure.TlsAuthenticationFailed =>
             "Identidade rejeitada: a impressão digital informada não confere ou o cliente não cadastrou a impressão digital deste técnico.",
         _ => "Falha de conexão LAN."

@@ -13,8 +13,12 @@ internal sealed class ProfileStore(string directory)
     private static readonly byte[] Entropy = "AJP Remote profile v1"u8.ToArray();
     private readonly string _path = Path.Combine(directory, "profile.dat");
 
-    /// <summary>Folder used before the product was renamed.</summary>
-    private readonly string _legacyPath = Path.Combine(directory, "..", "AJP Remote", "profile.dat");
+    /// <summary>Folders used before the product was renamed, newest first.</summary>
+    private readonly string[] _legacyPaths =
+    [
+        Path.Combine(directory, "..", "DeskLume", "profile.dat"),
+        Path.Combine(directory, "..", "AJP Remote", "profile.dat")
+    ];
 
     /// <summary>
     /// Returns null when there is no usable profile. <paramref name="isBlocked"/> means the file exists but could not be
@@ -60,14 +64,16 @@ internal sealed class ProfileStore(string directory)
     /// <summary>Keeps the ID after the rename. A failure blocks loading, so no new ID is created by mistake.</summary>
     private void ImportLegacyProfile()
     {
-        if (File.Exists(_path) || !File.Exists(_legacyPath))
+        var legacyPath = File.Exists(_path) ? null : _legacyPaths.FirstOrDefault(File.Exists);
+        if (legacyPath is null)
         {
             return;
         }
 
+        // Copied, not moved: an older version still installed keeps working with the same ID.
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
         var temporary = _path + ".tmp";
-        File.Copy(_legacyPath, temporary, overwrite: true);
+        File.Copy(legacyPath, temporary, overwrite: true);
         File.Move(temporary, _path);
     }
 

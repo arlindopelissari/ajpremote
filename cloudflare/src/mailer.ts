@@ -74,7 +74,7 @@ async function deliver(env: Env, connection: { socket: Socket }, sender: string,
 function compose(sender: string, mail: Mail): string {
   const body = btoa(String.fromCharCode(...encoder.encode(mail.text))).replace(/.{1,76}/g, "$&\r\n").trimEnd();
   return [
-    `From: DeskLume <${sender}>`,
+    `From: Deskfly <${sender}>`,
     `To: <${mail.to}>`,
     `Subject: =?UTF-8?B?${btoa(String.fromCharCode(...encoder.encode(mail.subject)))}?=`,
     `Date: ${new Date().toUTCString()}`,

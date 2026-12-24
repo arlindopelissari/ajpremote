@@ -26,7 +26,7 @@ Até aqui, toda mudança de licença, preço ou anúncio foi feita direto no ban
 4. **Configuração da 2ª etapa.**
    - Na primeira entrada, o servidor envia ao e-mail da conta um endereço válido por 1 hora.
    - Enquanto esse endereço vale, entrar de novo com a senha não gera outro. Assim, quem só tem a senha não atrapalha uma configuração em andamento.
-   - Esse endereço mostra a chave para o app autenticador e confirma com um código.
+   - Esse endereço mostra um QR code para o app autenticador ler (e, se preciso, a chave para digitar) e confirma com um código. O QR code é gerado pelo próprio servidor (`cloudflare/src/qr.ts`), sem biblioteca nova nem serviço externo, para a chave não sair do site; a página só desenha os quadrados.
    - A chave fica cifrada (AES-GCM) com uma chave derivada do segredo `PASSWORD_PEPPER`, então uma cópia do banco sozinha não a revela. A cifra fica presa à conta: copiada para a linha de outro administrador, ela não abre.
 5. **Sessão do painel.**
    - Cookie próprio (`__Host-dl_admin`, HttpOnly, Secure, SameSite=Strict).

@@ -11,7 +11,7 @@ $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $repositoryRoot 'src/Ajp.Remote.Client/Ajp.Remote.Client.csproj'
 $output = Join-Path $repositoryRoot $OutputDirectory
 $staging = Join-Path $output 'staging'
-$executable = Join-Path $output 'DeskLume.exe'
+$executable = Join-Path $output 'Deskfly.exe'
 
 if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
 
@@ -30,5 +30,5 @@ if ($loose) { throw "O executável não ficou em um arquivo só: $($loose.Name -
 Remove-Item -LiteralPath $staging -Recurse -Force
 
 $hash = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash
-Set-Content -LiteralPath "$executable.sha256" -Value "$hash  DeskLume.exe"
+Set-Content -LiteralPath "$executable.sha256" -Value "$hash  Deskfly.exe"
 Write-Output ("{0} ({1:N1} MB) SHA-256 {2}" -f $executable, ((Get-Item -LiteralPath $executable).Length / 1MB), $hash)

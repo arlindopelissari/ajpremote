@@ -25,7 +25,7 @@ const HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Painel DeskLume</title>
+<title>Painel Deskfly</title>
 <link rel="stylesheet" href="/admin/app.css">
 <script src="/admin/app.js" defer></script>
 </head>
@@ -34,7 +34,7 @@ const HTML = `<!doctype html>
 
 <main id="screen-login" class="center" hidden>
   <form id="login-form" class="card narrow">
-    <h1>Painel DeskLume</h1>
+    <h1>Painel Deskfly</h1>
     <p class="muted">Acesso restrito à equipe da AJP Tech. Tudo o que é feito aqui fica registrado.</p>
     <label>E-mail<input id="login-email" type="email" autocomplete="username" required maxlength="254"></label>
     <label>Senha<input id="login-password" type="password" autocomplete="current-password" required maxlength="200"></label>
@@ -50,9 +50,14 @@ const HTML = `<!doctype html>
     <p class="muted">Use um app autenticador no celular (Google Authenticator, Microsoft Authenticator ou outro).</p>
     <button id="setup-start" class="btn primary" type="button">Gerar a chave</button>
     <div id="setup-key" hidden>
-      <p>No app, escolha <strong>Inserir chave de configuração</strong> e digite:</p>
-      <p class="key" id="setup-secret"></p>
-      <p class="muted small">Conta: DeskLume. Tipo: baseada em tempo. Ou abra no celular: <a id="setup-uri" href="#">otpauth</a></p>
+      <p>No app do celular, toque em <strong>+</strong> e escolha <strong>Ler código QR</strong>:</p>
+      <div class="qr" id="setup-qr"></div>
+      <details class="small">
+        <summary>Não consegue ler o código?</summary>
+        <p class="muted">No app, escolha <strong>Inserir chave de configuração</strong> e digite esta chave. Conta: Deskfly. Tipo: baseada em tempo.</p>
+        <p class="key" id="setup-secret"></p>
+        <p class="muted">Ou, se esta página estiver aberta no próprio celular: <a id="setup-uri" href="#">abrir no app autenticador</a></p>
+      </details>
       <label>Código mostrado no app<input id="setup-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="123456"></label>
       <button id="setup-confirm" class="btn primary" type="button">Confirmar</button>
     </div>
@@ -62,7 +67,7 @@ const HTML = `<!doctype html>
 
 <div id="screen-panel" class="layout" hidden>
   <nav class="side">
-    <div class="brand">DeskLume <span>painel</span></div>
+    <div class="brand">Deskfly <span>painel</span></div>
     <button class="nav" data-view="overview">Visão geral</button>
     <button class="nav" data-view="customers">Clientes</button>
     <button class="nav" data-view="prices">Preços</button>
@@ -177,6 +182,9 @@ input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid va
 .btn.small { padding: 4px 10px; }
 .muted { color: var(--muted); } .small { font-size: 12.5px; }
 .message { margin: 0; color: var(--danger); }
+.qr { display: flex; justify-content: center; margin: 4px 0 12px; }
+.qr svg { width: 232px; height: 232px; background: #fff; border-radius: 8px; }
+details.small summary { cursor: pointer; color: var(--accent, #4f46e5); margin-bottom: 8px; }
 .key { font: 18px/1.4 Consolas, monospace; letter-spacing: 2px; background: var(--bg); padding: 10px; border-radius: 8px; word-break: break-all; }
 .layout { display: grid; grid-template-columns: 210px 1fr; min-height: 100vh; }
 .side { background: #1e1b4b; color: #d6d9f5; display: flex; flex-direction: column; padding: 18px 12px; gap: 4px; }
@@ -303,12 +311,34 @@ const JS = String.raw`
     }
   });
 
+  /** Draws the QR code as SVG squares built one by one: no HTML from the server is ever inserted. */
+  function drawQr(box, rows) {
+    const ns = "http://www.w3.org/2000/svg";
+    const quiet = 4;
+    const size = rows.length + quiet * 2;
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 " + size + " " + size);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Código QR para o app autenticador");
+    svg.setAttribute("shape-rendering", "crispEdges");
+    let path = "";
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) if (row[x] === "1") path += "M" + (x + quiet) + " " + (y + quiet) + "h1v1h-1z";
+    });
+    const dark = document.createElementNS(ns, "path");
+    dark.setAttribute("d", path);
+    dark.setAttribute("fill", "#000");
+    svg.appendChild(dark);
+    box.replaceChildren(svg);
+  }
+
   const setupToken = (location.hash.match(/^#configurar=([0-9a-f]{64})$/) || [])[1];
   byId("setup-start").addEventListener("click", async () => {
     try {
       const data = await api("/v1/admin/totp/start", { token: setupToken });
       byId("setup-secret").textContent = data.secret.replace(/(.{4})/g, "$1 ").trim();
       byId("setup-uri").href = data.uri;
+      drawQr(byId("setup-qr"), data.qr);
       byId("setup-key").hidden = false;
       byId("setup-start").hidden = true;
     } catch (error) { byId("setup-message").textContent = error.message; byId("setup-message").hidden = false; }

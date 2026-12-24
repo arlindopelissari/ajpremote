@@ -70,7 +70,7 @@ public sealed record Campaign(string Id, string Title, string Body, string? Butt
     /// <summary>Built into the app, so a pause always has something to show.</summary>
     public static Campaign Default { get; } = new(
         "desklume-sem-pausas",
-        "Use o DeskLume sem pausas",
+        "Use o Deskfly sem pausas",
         "Assine um plano e conecte aos seus clientes sem interrupções e sem anúncios.",
         "Ver planos",
         "https://remote.ajptech.com.br/conta");

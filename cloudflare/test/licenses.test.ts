@@ -239,7 +239,7 @@ describe("Free plan", () => {
       version: 1, intervalSeconds: 300, pauseSeconds: [10, 20, 30, 50, 180, 360], resetAfterIdleHours: 24
     });
     const { campaigns } = await (await send("/v1/campaigns")).json<{ campaigns: { title: string; targetUrl: string }[] }>();
-    expect(campaigns[0]).toMatchObject({ title: "Use o DeskLume sem pausas", targetUrl: "https://remote.ajptech.com.br/conta" });
+    expect(campaigns[0]).toMatchObject({ title: "Use o Deskfly sem pausas", targetUrl: "https://remote.ajptech.com.br/conta" });
   });
 
   it("counts pauses on the server, growing and starting over after a day without use", async () => {

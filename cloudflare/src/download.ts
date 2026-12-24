@@ -9,7 +9,7 @@ export async function downloadApp(request: Request, assets: Fetcher | undefined,
   const etag = `"${manifest.sha256}"`;
   const headers = {
     "content-type": "application/octet-stream",
-    "content-disposition": 'attachment; filename="DeskLume.exe"',
+    "content-disposition": 'attachment; filename="Deskfly.exe"',
     "cache-control": "no-cache, no-transform",
     "x-content-type-options": "nosniff",
     etag
